@@ -1,202 +1,49 @@
 {
-  "backgroundColor": "#F0F4F8",
+  "backgroundColor": "#F2F2F7",
+  "padding": 16,
+  "scrollable": true,
   "elements": [
-    {
-      "type": "spacer",
-      "id": "1",
-      "height": 8
-    },
-    {
-      "type": "text",
-      "id": "2",
-      "text": "Feature Showcase",
-      "color": "#1A1A2E",
-      "fontSize": 26
-    },
-    {
-      "type": "spacer",
-      "id": "2_sp",
-      "height": 4
-    },
-    {
-      "type": "text",
-      "id": "3",
-      "text": "Everything below is server-driven",
-      "color": "#6B7280",
-      "fontSize": 13
-    },
-    {
-      "type": "spacer",
-      "id": "4",
-      "height": 16
-    },
-    {
-      "type": "card",
-      "id": "5",
-      "color": "#FFFFFF",
-      "cornerRadius": 16,
-      "borderColor": "#E2E8F0",
-      "borderWidth": 1,
-      "paddingH": 18,
-      "paddingV": 14,
-      "children": [
-        {
-          "type": "text",
-          "id": "5a",
-          "text": "Remote Layouts",
-          "color": "#6200EA",
-          "fontSize": 16
-        },
-        {
-          "type": "spacer",
-          "id": "5a_sp",
-          "height": 4
-        },
-        {
-          "type": "text",
-          "id": "5b",
-          "text": "Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively via Remote Compose.",
-          "color": "#6B7280",
-          "fontSize": 12
-        }
-      ]
-    },
-    {
-      "type": "spacer",
-      "id": "6",
-      "height": 8
-    },
-    {
-      "type": "card",
-      "id": "7",
-      "color": "#FFFFFF",
-      "cornerRadius": 16,
-      "borderColor": "#E2E8F0",
-      "borderWidth": 1,
-      "paddingH": 18,
-      "paddingV": 14,
-      "children": [
-        {
-          "type": "text",
-          "id": "7a",
-          "text": "Click Actions",
-          "color": "#00897B",
-          "fontSize": 16
-        },
-        {
-          "type": "spacer",
-          "id": "7a_sp",
-          "height": 4
-        },
-        {
-          "type": "text",
-          "id": "7b",
-          "text": "Buttons fire HostAction events. The app handles them \u2014 toasts, navigation, or custom logic.",
-          "color": "#6B7280",
-          "fontSize": 12
-        }
-      ]
-    },
-    {
-      "type": "spacer",
-      "id": "8",
-      "height": 8
-    },
-    {
-      "type": "card",
-      "id": "9",
-      "color": "#FFFFFF",
-      "cornerRadius": 16,
-      "borderColor": "#E2E8F0",
-      "borderWidth": 1,
-      "paddingH": 18,
-      "paddingV": 14,
-      "actionName": "card_clicked",
-      "children": [
-        {
-          "type": "text",
-          "id": "9a",
-          "text": "Clickable Cards",
-          "color": "#C62828",
-          "fontSize": 16
-        },
-        {
-          "type": "spacer",
-          "id": "9a_sp",
-          "height": 4
-        },
-        {
-          "type": "text",
-          "id": "9b",
-          "text": "Tap this card. The entire surface is a click target, not just a button.",
-          "color": "#6B7280",
-          "fontSize": 12
-        }
-      ]
-    },
-    {
-      "type": "spacer",
-      "id": "10",
-      "height": 12
-    },
-    {
-      "type": "divider",
-      "id": "11",
-      "color": "#E2E8F0",
-      "height": 1
-    },
-    {
-      "type": "spacer",
-      "id": "12",
-      "height": 12
-    },
-    {
-      "type": "row",
-      "id": "13",
-      "children": [
-        {
-          "type": "button",
-          "id": "13a",
-          "text": "Toast",
-          "color": "#6200EA",
-          "textColor": "#FFFFFF",
-          "fontSize": 13,
-          "cornerRadius": 20,
-          "actionName": "show_toast"
-        },
-        {
-          "type": "button",
-          "id": "13b",
-          "text": "Navigate",
-          "color": "#00897B",
-          "textColor": "#FFFFFF",
-          "fontSize": 13,
-          "cornerRadius": 20,
-          "actionName": "navigate:home"
-        },
-        {
-          "type": "button",
-          "id": "13c",
-          "text": "Alert",
-          "color": "#C62828",
-          "textColor": "#FFFFFF",
-          "fontSize": 13,
-          "cornerRadius": 20,
-          "actionName": "show_alert"
-        }
-      ]
-    },
-    {
-      "type": "spacer",
-      "id": "14",
-      "height": 12
-    },
-    {
-      "type": "text",
-      "id": "15",
-      "text": "No app update required.",
-      "color": "#9CA3AF",
-      "fontSize": 11
-    }
+    { "type": "spacer", "id": "s0", "height": 8 },
+    { "type": "text", "id": "title", "text": "Features", "color": "#1D1D1F", "fontSize": 28 },
+    { "type": "spacer", "id": "s1", "height": 2 },
+    { "type": "text", "id": "sub", "text": "Everything below is server-driven", "color": "#6E6E73", "fontSize": 13 },
+    { "type": "spacer", "id": "s2", "height": 24 },
+
+    { "type": "text", "id": "sec1", "text": "WHAT'S INSIDE", "color": "#6E6E73", "fontSize": 11, "paddingH": 4 },
+    { "type": "spacer", "id": "s3", "height": 8 },
+
+    { "type": "card", "id": "c1", "color": "#FFFFFF", "cornerRadius": 12, "paddingH": 16, "paddingV": 14, "align": "start", "children": [
+      { "type": "text", "id": "c1t", "text": "Remote Layouts", "color": "#007AFF", "fontSize": 15 },
+      { "type": "spacer", "id": "c1s", "height": 2 },
+      { "type": "text", "id": "c1b", "text": "Text, buttons, cards, rows, spacers, dividers — all rendered natively.", "color": "#6E6E73", "fontSize": 13 }
+    ]},
+    { "type": "spacer", "id": "s4", "height": 6 },
+    { "type": "card", "id": "c2", "color": "#FFFFFF", "cornerRadius": 12, "paddingH": 16, "paddingV": 14, "align": "start", "children": [
+      { "type": "text", "id": "c2t", "text": "Click Actions", "color": "#34C759", "fontSize": 15 },
+      { "type": "spacer", "id": "c2s", "height": 2 },
+      { "type": "text", "id": "c2b", "text": "Buttons fire HostAction events the app handles — toasts, navigation, or custom logic.", "color": "#6E6E73", "fontSize": 13 }
+    ]},
+    { "type": "spacer", "id": "s5", "height": 6 },
+    { "type": "card", "id": "c3", "color": "#FFFFFF", "cornerRadius": 12, "paddingH": 16, "paddingV": 14, "align": "start", "actionName": "card_clicked", "children": [
+      { "type": "text", "id": "c3t", "text": "Clickable Cards", "color": "#FF3B30", "fontSize": 15 },
+      { "type": "spacer", "id": "c3s", "height": 2 },
+      { "type": "text", "id": "c3b", "text": "Tap this card. The entire surface is a click target, not just a button.", "color": "#6E6E73", "fontSize": 13 }
+    ]},
+    { "type": "spacer", "id": "s6", "height": 24 },
+
+    { "type": "text", "id": "sec2", "text": "TRY IT", "color": "#6E6E73", "fontSize": 11, "paddingH": 4 },
+    { "type": "spacer", "id": "s7", "height": 8 },
+
+    { "type": "row", "id": "row1", "children": [
+      { "type": "button", "id": "btnT", "text": "Toast", "color": "#007AFF", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 10, "actionName": "show_toast" },
+      { "type": "button", "id": "btnN", "text": "Navigate", "color": "#34C759", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 10, "actionName": "navigate:home" },
+      { "type": "button", "id": "btnA", "text": "Alert", "color": "#FF3B30", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 10, "actionName": "show_alert" }
+    ]},
+    { "type": "spacer", "id": "s8", "height": 20 },
+
+    { "type": "button", "id": "btnBack", "text": "Back to Home", "color": "#FFFFFF", "textColor": "#007AFF", "fontSize": 17, "cornerRadius": 12, "actionName": "navigate:home", "borderColor": "#D1D1D6", "borderWidth": 1 },
+    { "type": "spacer", "id": "s9", "height": 16 },
+
+    { "type": "text", "id": "foot", "text": "No app update required. Edit anywhere, see it everywhere.", "color": "#86868B", "fontSize": 12 }
   ]
 }

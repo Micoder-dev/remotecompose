@@ -9,8 +9,73 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <style>
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-        :root{--bg:#f5f5f5;--surface:#fff;--sv:#f0edf6;--primary:#6200EA;--pl:#ede7f6;--on-p:#fff;--text:#1c1b1f;--ts:#49454f;--outline:#cac4d0;--r:16px;--rs:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);--danger:#b71c1c;--dl:#ffebee}
-        body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        /* === macOS Sonoma design tokens === */
+        :root{
+            color-scheme:light dark;
+            --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+            --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+
+            /* Surfaces */
+            --bg:light-dark(#ECECEC,#1E1E1E);
+            --surface:light-dark(#FFFFFF,#2C2C2E);
+            --surface-2:light-dark(#F5F5F7,#252527);
+            --sv:light-dark(#F0F0F2,#2A2A2C);
+            --sidebar:light-dark(rgba(228,228,228,.78),rgba(40,40,42,.78));
+            --toolbar:light-dark(rgba(246,246,246,.85),rgba(40,40,42,.85));
+            --popover:light-dark(rgba(255,255,255,.86),rgba(44,44,46,.92));
+            --workspace:light-dark(#E3E3E5,#161618);
+
+            /* Text */
+            --text:light-dark(#1D1D1F,#F5F5F7);
+            --ts:light-dark(#6E6E73,#A1A1A6);
+            --text-3:light-dark(#86868B,#86868B);
+
+            /* Accent (system blue) */
+            --primary:light-dark(#007AFF,#0A84FF);
+            --primary-hover:light-dark(#0062CC,#409CFF);
+            --pl:light-dark(rgba(0,122,255,.12),rgba(10,132,255,.18));
+            --on-p:#FFFFFF;
+
+            /* Borders */
+            --outline:light-dark(rgba(0,0,0,.10),rgba(255,255,255,.10));
+            --outline-strong:light-dark(rgba(0,0,0,.18),rgba(255,255,255,.18));
+
+            /* System colors */
+            --danger:light-dark(#FF3B30,#FF453A);
+            --dl:light-dark(rgba(255,59,48,.12),rgba(255,69,58,.18));
+            --success:light-dark(#34C759,#30D158);
+            --warning:light-dark(#FF9F0A,#FFD60A);
+
+            /* Window chrome */
+            --traffic-red:#FF5F57;
+            --traffic-yellow:#FEBC2E;
+            --traffic-green:#28C840;
+            --bezel:light-dark(#1D1D1F,#3A3A3C);
+
+            /* Radii */
+            --r-xs:6px; --r-sm:8px; --r-md:10px; --r-lg:14px; --r-xl:18px; --r-full:9999px;
+            --r:14px; --rs:10px;
+
+            /* Elevation */
+            --elev-1:0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.5)),0 1px 2px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3));
+            --elev-2:0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.5)),0 6px 16px light-dark(rgba(0,0,0,.10),rgba(0,0,0,.4));
+            --elev-3:0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.6)),0 18px 40px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.55));
+            --shadow:var(--elev-1);
+
+            /* Vibrancy */
+            --blur:blur(40px) saturate(180%);
+            --blur-strong:blur(60px) saturate(200%);
+
+            /* Type scale (macOS) */
+            --fs-caption2:11px; --fs-caption:12px; --fs-footnote:13px; --fs-body:13px;
+            --fs-callout:15px; --fs-headline:16px; --fs-title3:20px; --fs-title2:22px; --fs-title1:28px;
+
+            /* Motion */
+            --transition:150ms cubic-bezier(.4,0,.2,1);
+        }
+        :root[data-theme="light"]{color-scheme:light}
+        :root[data-theme="dark"]{color-scheme:dark}
+        body{font-family:var(--font-sans);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
         header{background:var(--surface);border-bottom:1px solid var(--outline);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
         header .logo{display:flex;align-items:center;gap:10px}
@@ -21,7 +86,7 @@
 
         .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
         .btn .material-icons-round{font-size:17px}
-        .btn-p{background:var(--primary);color:var(--on-p)}.btn-p:hover{background:#5000d4}
+        .btn-p{background:var(--primary);color:var(--on-p)}.btn-p:hover{background:var(--primary-hover)}
         .btn-o{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}.btn-o:hover{background:var(--pl)}
         .btn-g{background:transparent;color:var(--ts)}.btn-g:hover{background:var(--sv)}
         .btn-s{padding:5px 10px;font-size:12px}.btn-s .material-icons-round{font-size:15px}
@@ -49,8 +114,13 @@
         .el-body{flex:1;padding:10px 12px;min-width:0}
         .el-top{display:flex;align-items:center;gap:8px}
         .badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:2px 8px;border-radius:6px}
-        .badge.text{background:#e8eaf6;color:#283593}.badge.button{background:#fce4ec;color:#c62828}.badge.spacer{background:#e0f2f1;color:#00695c}
-        .badge.divider{background:#fff3e0;color:#e65100}.badge.card{background:#e3f2fd;color:#1565c0}.badge.row{background:#f3e5f5;color:#7b1fa2}.badge.icon{background:#fce4ec;color:#880e4f}
+        .badge.text{background:light-dark(#e8eaf6,rgba(140,158,255,.18));color:light-dark(#283593,#9DB4FF)}
+        .badge.button{background:light-dark(#fce4ec,rgba(255,138,180,.18));color:light-dark(#c62828,#FFB1C6)}
+        .badge.spacer{background:light-dark(#e0f2f1,rgba(80,200,180,.18));color:light-dark(#00695c,#7FDED0)}
+        .badge.divider{background:light-dark(#fff3e0,rgba(255,170,80,.18));color:light-dark(#e65100,#FFB870)}
+        .badge.card{background:light-dark(#e3f2fd,rgba(100,170,255,.18));color:light-dark(#1565c0,#8FC1FF)}
+        .badge.row{background:light-dark(#f3e5f5,rgba(190,140,220,.18));color:light-dark(#7b1fa2,#D7A8E8)}
+        .badge.icon{background:light-dark(#fce4ec,rgba(255,138,180,.18));color:light-dark(#880e4f,#FFA1C3)}
         .el-summary{font-size:13px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .el-actions{display:flex;align-items:center;padding:0 6px;gap:2px}
         .el-actions button{background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--ts);display:flex;align-items:center}
@@ -69,7 +139,7 @@
         .cf input[type="color"]{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;padding:0;background:none}
         .cf input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
         .cf input[type="color"]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.1);border-radius:4px}
-        .cf code{font-size:11px;font-family:'SF Mono',monospace;color:var(--ts);background:var(--sv);padding:2px 6px;border-radius:4px}
+        .cf code{font-size:11px;font-family:var(--font-mono);color:var(--ts);background:var(--sv);padding:2px 6px;border-radius:4px}
 
         .children-area{margin-top:8px;padding:10px;background:var(--sv);border-radius:8px;border:1px dashed var(--outline)}
         .children-area .child-label{font-size:11px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
@@ -94,432 +164,1080 @@
         .bg-sec label{font-size:12px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px}
         .sb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:16px;font-size:11px;font-weight:600}
         .sb .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-        .sb.ok{background:#e8f5e9;color:#2e7d32}.sb.err{background:#fce4ec;color:#c62828}.sb.action{background:#e3f2fd;color:#1565c0}
+        .sb.ok{background:light-dark(#e8f5e9,rgba(48,209,88,.18));color:light-dark(#2e7d32,#7FE39A)}
+        .sb.err{background:light-dark(#fce4ec,rgba(255,69,58,.18));color:light-dark(#c62828,#FF9B92)}
+        .sb.action{background:light-dark(#e3f2fd,rgba(10,132,255,.18));color:light-dark(#1565c0,#7FB8FF)}
 
-        .phone-frame{width:380px;height:824px;border-radius:44px;border:6px solid #1c1b1f;overflow:hidden;margin:0 auto;box-shadow:0 8px 34px rgba(0,0,0,.16);position:relative}
-        .phone-camera{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:10px;height:10px;background:#1c1b1f;border-radius:50%;z-index:2;box-shadow:0 0 0 2px #2a2a2a}
+        /* === Device frame (Android Studio-style) === */
+        .phone-outer{position:relative;flex-shrink:0;margin:0 auto;transition:width .2s ease,height .2s ease}
+        .phone-frame{
+            width:calc(var(--device-w,380px) + 2 * var(--device-bezel,6px));
+            height:calc(var(--device-h,824px) + 2 * var(--device-bezel,6px));
+            border-radius:calc(var(--device-r,44px) + var(--device-bezel,6px));
+            background:var(--bezel);
+            background-image:linear-gradient(135deg,rgba(255,255,255,.05) 0%,transparent 40%,transparent 60%,rgba(0,0,0,.08) 100%);
+            position:relative;
+            box-shadow:var(--elev-3),inset 0 0 0 .5px rgba(255,255,255,.06);
+            transform-origin:top left;
+        }
+        .phone-frame::before{content:"";position:absolute;inset:1px;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,transparent 4%,transparent 96%,rgba(255,255,255,.03) 100%);pointer-events:none}
+        .phone-screen{
+            position:absolute;
+            top:var(--device-bezel,6px);
+            left:var(--device-bezel,6px);
+            width:var(--device-w,380px);
+            height:var(--device-h,824px);
+            border-radius:var(--device-r,44px);
+            overflow:hidden;
+            background:#fff;
+        }
+        .phone-screen iframe{width:100%;height:100%;border:none;background:#fff;display:block}
+        .phone-camera{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
+        .phone-camera.notch-dot{top:8px;width:8px;height:8px;background:#0a0a0a;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.04)}
+        .phone-camera.notch-island{top:10px;width:114px;height:32px;background:#000;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
+        .phone-camera.notch-island::before{content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:6px;height:6px;background:#1a1a1a;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+        .phone-camera.notch-island::after{content:"";position:absolute;right:14px;top:50%;transform:translateY(-50%);width:8px;height:8px;background:#0d0d20;border-radius:50%;box-shadow:inset 0 0 0 1.2px rgba(80,120,200,.3)}
+        .phone-camera.notch-hole{top:12px;width:12px;height:12px;background:#000;border-radius:50%;box-shadow:inset 0 0 0 1.2px rgba(80,120,200,.25)}
+        .phone-camera.notch-home,.phone-camera.notch-none{display:none}
+        /* Home indicator for modern phones */
+        .phone-frame[data-home="0"]:not([data-tablet="1"]) .phone-screen::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:rgba(0,0,0,.35);z-index:3;pointer-events:none}
+        /* iPhone SE: home button + earpiece */
+        .phone-frame[data-home="1"] .phone-screen::before{content:"";position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:60px;height:6px;border-radius:3px;background:#0a0a0a;box-shadow:0 0 0 1px rgba(255,255,255,.04);z-index:3;pointer-events:none}
+        .phone-frame[data-home="1"]::after{content:"";position:absolute;bottom:calc(var(--device-bezel,6px) / 2 - 18px);left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.18) 0%,transparent 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);pointer-events:none;z-index:2}
 
-        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#323232;color:#fff;padding:10px 20px;border-radius:var(--rs);font-size:13px;font-weight:500;z-index:100;transition:transform .3s;display:flex;align-items:center;gap:8px}
+        /* Hardware side buttons */
+        .phone-side-btn{position:absolute;background:var(--bezel);filter:brightness(.74);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.3)}
+        .phone-frame[data-buttons="0"] .phone-side-btn{display:none}
+        .phone-side-btn-vu{left:-2.5px;top:14%;width:3px;height:7%;border-radius:2px 0 0 2px}
+        .phone-side-btn-vd{left:-2.5px;top:22%;width:3px;height:7%;border-radius:2px 0 0 2px}
+        .phone-side-btn-pw{right:-2.5px;top:17%;width:3px;height:9%;border-radius:0 2px 2px 0}
+        .phone-frame[data-home="1"] .phone-side-btn-vu{top:24%;height:6%}
+        .phone-frame[data-home="1"] .phone-side-btn-vd{top:31%;height:6%}
+        .phone-frame[data-home="1"] .phone-side-btn-pw{top:22%;height:6%}
+
+        /* Zoom controls */
+        .device-picker-wrap{position:relative}
+        .zoom-controls{display:flex;align-items:center;gap:2px;background:var(--surface);border-radius:var(--r-full);padding:3px 4px;box-shadow:var(--elev-1)}
+        .zoom-controls .iconbtn{width:24px;height:22px;border-radius:var(--r-sm)}
+        .zoom-controls .iconbtn .material-icons-round{font-size:14px}
+        .zoom-label{font-size:var(--fs-caption2);font-weight:600;color:var(--text);min-width:50px;padding:0 8px;cursor:pointer;border-radius:var(--r-sm);font-variant-numeric:tabular-nums;background:transparent;border:none;font-family:inherit;text-align:center;line-height:22px}
+        .zoom-label:hover{background:var(--sv)}
+
+        /* View mode toggle (Design / Both / Blueprint) */
+        .view-modes{display:inline-flex;background:var(--sv);border-radius:var(--r-full);padding:3px;box-shadow:inset 0 0 0 .5px var(--outline);gap:2px}
+        .view-mode{background:transparent;border:none;border-radius:var(--r-sm);padding:3px 8px;cursor:pointer;color:var(--ts);display:inline-flex;align-items:center;justify-content:center;transition:background var(--transition),color var(--transition)}
+        .view-mode:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+        .view-mode.active{background:var(--surface);color:var(--primary);box-shadow:var(--elev-1)}
+        .view-mode .material-icons-round{font-size:16px}
+
+        /* Workspace-inner with view mode classes */
+        .phone-stack{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+        .workspace-inner.view-light .phone-dark-stack{display:none}
+        .workspace-inner.view-dark .phone-light-stack{display:none}
+        .workspace-inner.view-both{gap:32px}
+
+        /* (Blueprint removed — replaced with side-by-side light/dark phone previews) */
+
+        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(28,28,30,.92);color:#fff;padding:10px 20px;border-radius:var(--r-md);font-size:var(--fs-footnote);font-weight:500;z-index:100;transition:transform .3s;display:flex;align-items:center;gap:8px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--elev-2)}
         .toast.show{transform:translateX(-50%) translateY(0)}
+        .toast.err{background:rgba(255,59,48,.92)}
         .toast .material-icons-round{font-size:17px}
 
         .info-card{background:var(--pl);border-radius:var(--rs);padding:12px 14px;margin-top:8px}
         .info-card p{font-size:12px;color:var(--ts);line-height:1.4}
-        .info-card code{font-size:11px;background:rgba(98,0,234,.1);padding:2px 5px;border-radius:4px;font-family:'SF Mono',monospace;word-break:break-all}
+        .info-card code{font-size:11px;background:var(--pl);padding:2px 5px;border-radius:4px;font-family:var(--font-mono);word-break:break-all}
         .empty-state{text-align:center;padding:32px 16px;color:var(--ts)}
         .empty-state .material-icons-round{font-size:40px;color:var(--outline);margin-bottom:8px}
         .empty-state p{font-size:13px}
 
-        .screen-bar{background:var(--surface);border-bottom:1px solid var(--outline);padding:10px 24px;display:flex;align-items:center;gap:8px;max-width:100%;margin:0 auto}
-        .screen-bar .lbl{font-size:12px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
-        .screen-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1.5px solid var(--outline);border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--ts);transition:all .15s}
-        .screen-tab:hover{border-color:var(--primary);color:var(--primary)}
-        .screen-tab.active{background:var(--primary);color:var(--on-p);border-color:var(--primary)}
-        .screen-tab .material-icons-round{font-size:16px}
+        /* === macOS window shell === */
+        html,body{height:100%;overflow:hidden}
+        .window{height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:var(--workspace)}
+
+        /* Titlebar — left title, center toolbar (device/view/zoom), right actions */
+        .titlebar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 14px;background:var(--toolbar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:.5px solid var(--outline);min-height:52px}
+        .window-title{display:flex;align-items:center;gap:8px;color:var(--text);font-size:var(--fs-footnote);font-weight:600;letter-spacing:.1px;padding-left:4px}
+        .window-title-icon{font-size:20px;color:var(--primary)}
+        .window-title-text{font-size:var(--fs-footnote);font-weight:600;white-space:nowrap}
+        .window-subtitle{font-size:var(--fs-caption2);font-weight:500;color:var(--ts);padding:2px 7px;background:var(--sv);border-radius:var(--r-full);margin-left:2px}
+        .titlebar-center{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+        .titlebar-actions{display:flex;align-items:center;gap:6px}
+
+        /* Icon button (titlebar / inline) */
+        .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:var(--r-sm);background:transparent;border:none;color:var(--text);cursor:pointer;transition:background var(--transition)}
+        .iconbtn:hover{background:var(--sv)}
+        .iconbtn .material-icons-round{font-size:18px}
+        .iconbtn-sm{width:22px;height:22px}
+        .iconbtn-sm .material-icons-round{font-size:14px}
+
+        /* Token field in titlebar */
+        .token-field{display:flex;align-items:center;gap:4px;padding:3px 6px 3px 8px;border-radius:var(--r-sm);background:var(--sv);box-shadow:inset 0 0 0 .5px var(--outline)}
+        .token-field-icon{font-size:14px;color:var(--ts)}
+        .token-field input{border:none;outline:none;background:transparent;font-family:inherit;color:var(--text);font-size:var(--fs-caption);width:148px}
+        .token-field input::placeholder{color:var(--text-3)}
+
+        /* Window body: sidebar | workspace | inspector */
+        .window-body{display:grid;grid-template-columns:240px 1fr 360px;min-height:0;overflow:hidden}
+        @media(max-width:1100px){.window-body{grid-template-columns:220px 1fr 320px}}
+        @media(max-width:900px){.window-body{grid-template-columns:200px 1fr}.inspector{display:none}}
+
+        /* Sidebar (Finder-style source list, 3-region layout) */
+        .sidebar{background:var(--sidebar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-right:.5px solid var(--outline);display:flex;flex-direction:column;overflow:hidden}
+        .sb-region{display:flex;flex-direction:column;min-height:0}
+        .sb-region-top{flex-shrink:0;padding:6px 0 2px}
+        .sb-region-palette{flex-shrink:1;overflow-y:auto;max-height:45%;border-top:.5px solid var(--outline);border-bottom:.5px solid var(--outline);padding:4px 0}
+        .sb-region-outline{flex:1;min-height:120px;overflow:hidden;display:flex;flex-direction:column;padding:6px 0 4px}
+        .sb-section{padding:4px 10px 8px}
+        .sb-section-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-size:var(--fs-caption2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ts)}
+        .sb-outline-head{padding:4px 18px}
+        .sb-count{padding:1px 8px;background:var(--sv);border-radius:var(--r-full);font-size:10px;color:var(--ts);font-weight:600;letter-spacing:0;text-transform:none}
+
+        /* Sidebar row */
+        .sb-row{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:none;background:transparent;border-radius:var(--r-sm);font-family:inherit;font-size:var(--fs-footnote);font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:background var(--transition);margin-bottom:2px}
+        .sb-row:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+        .sb-row.active{background:var(--primary);color:var(--on-p)}
+        .sb-row.active .sb-row-icon{color:var(--on-p)}
+        .sb-row-icon{font-size:18px;color:var(--ts)}
+        .sb-row-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+        /* Element palette (compact grid) */
+        .palette{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:3px}
+        .palette-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;background:var(--surface);border:.5px solid var(--outline);border-radius:var(--r-sm);font-family:inherit;font-size:10px;font-weight:500;color:var(--text);cursor:pointer;box-shadow:var(--elev-1);transition:transform var(--transition),background var(--transition);line-height:1.1}
+        .palette-btn:hover{background:var(--sv);transform:translateY(-1px)}
+        .palette-btn:active{transform:translateY(0)}
+        .palette-btn .material-icons-round{font-size:16px;color:var(--primary)}
+        .palette-btn.ios-style .material-icons-round{color:#007AFF}
+        .palette-btn.material-style .material-icons-round{color:#6750A4}
+        .sb-section-head .platform-pip{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+        .sb-section-head .platform-pip.ios{background:#007AFF}
+        .sb-section-head .platform-pip.material{background:#6750A4}
+
+        /* Outline (tree of elements) */
+        .outline{flex:1;min-height:0;overflow-y:auto;padding:2px 10px 8px;font-size:var(--fs-caption)}
+        .outline-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:var(--r-sm);cursor:pointer;color:var(--text);transition:background var(--transition);user-select:none;position:relative}
+        .outline-row:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+        .outline-row.selected{background:var(--primary);color:var(--on-p)}
+        .outline-row.selected .badge{background:rgba(255,255,255,.22);color:#fff}
+        .outline-row.selected .outline-summary{color:#fff}
+        .outline-row.dragging{opacity:.4}
+        .outline-row.drag-over{box-shadow:inset 0 2px 0 0 var(--primary)}
+        .outline-disclosure{display:inline-flex;align-items:center;justify-content:center;width:12px;font-size:10px;color:var(--ts);flex-shrink:0}
+        .outline-row.selected .outline-disclosure{color:rgba(255,255,255,.7)}
+        .outline-summary{flex:1;font-size:var(--fs-caption);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+        .outline-del{opacity:0;background:transparent;border:none;padding:2px;cursor:pointer;border-radius:4px;color:var(--ts);display:inline-flex;align-items:center;transition:opacity var(--transition),background var(--transition)}
+        .outline-row:hover .outline-del,.outline-row.selected .outline-del{opacity:1}
+        .outline-row.selected .outline-del{color:rgba(255,255,255,.85)}
+        .outline-del:hover{background:var(--dl);color:var(--danger)}
+        .outline-row.selected .outline-del:hover{background:rgba(255,255,255,.22);color:#fff}
+        .outline-del .material-icons-round{font-size:14px}
+        .outline-empty{text-align:center;padding:24px 12px;color:var(--ts);font-size:var(--fs-caption)}
+        .outline-empty .material-icons-round{font-size:28px;color:var(--outline-strong);display:block;margin:0 auto 6px}
+
+        /* Workspace (preview canvas) — toolbar moved up to titlebar; this is just content now */
+        .workspace{overflow:hidden;background:var(--workspace);display:flex;flex-direction:column;min-width:0;min-height:0}
+        .workspace-content{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:36px 24px;background-image:radial-gradient(circle at 1px 1px,var(--outline) 1px,transparent 0);background-size:24px 24px}
+        .workspace-inner{display:flex;align-items:flex-start;justify-content:center;min-height:100%;min-width:min-content}
+        /* Phone caption underneath each phone */
+        .phone-caption{font-family:var(--font-mono);font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--ts);text-align:center;margin-top:10px;text-transform:uppercase}
+
+        /* Device frame switcher */
+        .device-trigger{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;background:var(--surface);border:none;border-radius:var(--r-full);box-shadow:var(--elev-1);font-family:inherit;font-size:var(--fs-footnote);color:var(--text);cursor:pointer;transition:background var(--transition)}
+        .device-trigger:hover{background:var(--sv)}
+        .device-trigger .material-icons-round{font-size:16px;color:var(--primary)}
+        .device-trigger-label{font-weight:600}
+        .device-trigger-dim{font-size:var(--fs-caption2);color:var(--ts);font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+        .device-trigger-caret{font-size:16px !important;color:var(--ts) !important;margin-left:2px}
+
+        .device-popover{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:300px;max-width:360px;max-height:520px;overflow-y:auto;background:var(--popover);backdrop-filter:var(--blur-strong);-webkit-backdrop-filter:var(--blur-strong);border-radius:var(--r-lg);box-shadow:var(--elev-3);padding:6px;z-index:20}
+        .device-popover[hidden]{display:none}
+        .device-popover-group{padding:4px 0}
+        .device-popover-group + .device-popover-group{border-top:.5px solid var(--outline);margin-top:4px;padding-top:8px}
+        .device-popover-group h4{font-size:var(--fs-caption2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ts);padding:2px 10px 4px}
+        .device-popover-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:none;background:transparent;border-radius:var(--r-sm);font-family:inherit;font-size:var(--fs-footnote);color:var(--text);cursor:pointer;text-align:left;transition:background var(--transition)}
+        .device-popover-item:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+        .device-popover-item.active{background:var(--primary);color:var(--on-p)}
+        .device-popover-item.active .device-check,.device-popover-item.active .device-dim{color:var(--on-p)}
+        .device-check{width:18px;font-size:16px !important;color:var(--primary)}
+        .device-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .device-dim{font-size:var(--fs-caption2);font-family:var(--font-mono);color:var(--ts);font-variant-numeric:tabular-nums}
+
+        /* Inspector (right panel) */
+        .inspector{background:var(--surface);border-left:.5px solid var(--outline);overflow-y:auto;display:flex;flex-direction:column}
+        .inspector-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:.5px solid var(--outline);background:var(--surface-2)}
+        .inspector-header-icon{font-size:22px;color:var(--primary);background:var(--pl);padding:6px;border-radius:var(--r-sm);box-sizing:content-box}
+        .inspector-header-text{display:flex;flex-direction:column;min-width:0}
+        .inspector-eyebrow{font-size:var(--fs-caption2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ts)}
+        .inspector-header-text h3{font-size:var(--fs-headline);font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .inspector-body{flex:1;padding:14px 16px;font-size:var(--fs-footnote)}
+
+        /* Inspector groups */
+        .insp-group{margin-bottom:14px}
+        .insp-group-title{font-size:var(--fs-caption2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ts);margin-bottom:8px;padding-left:2px}
+        .insp-row{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px;margin-bottom:8px}
+        .insp-row > label{font-size:var(--fs-caption);color:var(--ts);font-weight:500;text-align:right}
+        .insp-row-stack{display:block}
+        .insp-row-stack > label{display:block;font-size:var(--fs-caption);color:var(--ts);font-weight:500;margin-bottom:4px;text-align:left}
+
+        /* macOS-style form controls */
+        .mac-input{width:100%;padding:5px 8px;border:none;border-radius:var(--r-sm);background:var(--surface);box-shadow:inset 0 0 0 .5px var(--outline-strong);font-family:inherit;font-size:var(--fs-footnote);color:var(--text);transition:box-shadow var(--transition)}
+        .mac-input:focus{outline:none;box-shadow:inset 0 0 0 .5px var(--primary),0 0 0 3px var(--pl)}
+        .mac-input::placeholder{color:var(--text-3)}
+
+        .mac-stepper{display:flex;align-items:center;background:var(--surface);border-radius:var(--r-sm);box-shadow:inset 0 0 0 .5px var(--outline-strong);overflow:hidden;height:26px}
+        .mac-stepper input{flex:1;min-width:0;border:none;background:transparent;text-align:right;padding:0 6px;font-family:inherit;font-size:var(--fs-footnote);color:var(--text);outline:none;-moz-appearance:textfield;width:100%}
+        .mac-stepper input::-webkit-outer-spin-button,.mac-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+        .mac-stepper:focus-within{box-shadow:inset 0 0 0 .5px var(--primary),0 0 0 3px var(--pl)}
+        .mac-stepper-btns{display:flex;flex-direction:column;border-left:.5px solid var(--outline-strong)}
+        .mac-stepper-btn{width:18px;height:13px;padding:0;background:var(--sv);border:none;color:var(--ts);cursor:pointer;font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center}
+        .mac-stepper-btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+        .mac-stepper-btn + .mac-stepper-btn{border-top:.5px solid var(--outline-strong)}
+
+        .mac-toggle{position:relative;display:inline-block;width:36px;height:22px;flex-shrink:0}
+        .mac-toggle input{opacity:0;width:0;height:0;position:absolute}
+        .mac-toggle-slider{position:absolute;inset:0;background:color-mix(in srgb,var(--text) 18%,transparent);border-radius:var(--r-full);cursor:pointer;transition:background var(--transition)}
+        .mac-toggle-slider::before{content:"";position:absolute;width:18px;height:18px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--transition)}
+        .mac-toggle input:checked + .mac-toggle-slider{background:var(--success)}
+        .mac-toggle input:checked + .mac-toggle-slider::before{transform:translateX(14px)}
+
+        .mac-segmented{display:inline-flex;background:var(--sv);border-radius:var(--r-sm);padding:2px;box-shadow:inset 0 0 0 .5px var(--outline)}
+        .mac-segmented-opt{flex:1;padding:3px 10px;border:none;background:transparent;border-radius:calc(var(--r-sm) - 2px);font-family:inherit;font-size:var(--fs-caption);font-weight:500;color:var(--text);cursor:pointer;transition:background var(--transition);white-space:nowrap}
+        .mac-segmented-opt.active{background:var(--surface);color:var(--text);box-shadow:var(--elev-1)}
+
+        .mac-color-well{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border-radius:var(--r-sm);background:var(--surface);box-shadow:inset 0 0 0 .5px var(--outline-strong);width:100%}
+        .mac-color-well input[type="color"]{width:24px;height:20px;padding:0;border:none;border-radius:4px;cursor:pointer;background:none}
+        .mac-color-well input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+        .mac-color-well input[type="color"]::-webkit-color-swatch{border:.5px solid var(--outline-strong);border-radius:4px}
+        .mac-color-well code{font-size:var(--fs-caption2);font-family:var(--font-mono);color:var(--ts);flex:1}
+
+        /* Inspector child list */
+        .insp-children{margin-top:8px}
+        .insp-children-add{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;padding:6px;background:var(--sv);border-radius:var(--r-sm)}
+        .insp-children-add button{padding:3px 8px;font-size:var(--fs-caption2);border:none;background:var(--surface);box-shadow:var(--elev-1);border-radius:var(--r-xs);color:var(--text);cursor:pointer;font-family:inherit;font-weight:500;display:inline-flex;align-items:center;gap:3px}
+        .insp-children-add button:hover{background:var(--pl);color:var(--primary)}
+        .insp-children-add button .material-icons-round{font-size:13px}
+
+        /* Empty inspector */
+        .inspector-empty{padding:32px 18px;text-align:center;color:var(--ts)}
+        .inspector-empty .material-icons-round{font-size:36px;color:var(--outline-strong);display:block;margin:0 auto 8px}
+        .inspector-empty p{font-size:var(--fs-caption);line-height:1.5}
+
+        /* Statusbar */
+        .statusbar{display:flex;align-items:center;gap:10px;padding:5px 14px;background:var(--toolbar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-top:.5px solid var(--outline);font-size:var(--fs-caption2);color:var(--ts);min-height:26px}
+        .statusbar-spacer{flex:1}
+        .statusbar-info{font-weight:500}
+
+        /* Workspace phone-frame override (centered, no card wrapper) */
+        .workspace .phone-frame iframe{width:100%;height:100%;border:none;background:white}
     </style>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <span class="material-icons-round">widgets</span>
-            <div><h1>Remote Compose Editor</h1><div class="sub">Drag-and-drop UI builder &middot; <span id="versionLabel">v1</span></div></div>
-        </div>
-        <div class="ha">
-            <span class="sb" id="deployStatus"><span class="dot"></span><span id="deployStatusText">Ready</span></span>
-            <div style="display:flex;align-items:center;gap:4px;border:1.5px solid var(--outline);border-radius:8px;padding:2px 4px 2px 8px">
-                <input type="password" id="ghToken" placeholder="GitHub Token" style="border:none;outline:none;font-size:11px;font-family:inherit;width:160px;background:transparent">
-                <button class="btn btn-g btn-s" onclick="toggleToken()" style="padding:2px"><span class="material-icons-round" id="tokenEye" style="font-size:14px">visibility</span></button>
+    <div class="window">
+        <div class="titlebar">
+            <div class="window-title">
+                <span class="material-icons-round window-title-icon">widgets</span>
+                <span class="window-title-text">Remote Compose Editor</span>
+                <span class="window-subtitle" id="versionLabel">v1</span>
             </div>
-            <button class="btn btn-g" onclick="resetToDefaults()"><span class="material-icons-round">restart_alt</span>Reset</button>
-            <button class="btn btn-o" onclick="copyJson()"><span class="material-icons-round">content_copy</span>Copy JSON</button>
-            <button class="btn btn-p" onclick="deployConfig()"><span class="material-icons-round">cloud_upload</span>Deploy</button>
-        </div>
-    </header>
-    <div class="screen-bar">
-        <span class="lbl">Screen:</span>
-        <button class="screen-tab active" id="tab-home" onclick="switchScreen('home')"><span class="material-icons-round">home</span>Home</button>
-        <button class="screen-tab" id="tab-detail" onclick="switchScreen('detail')"><span class="material-icons-round">article</span>Detail</button>
-
-    </div>
-    <main>
-        <div class="panel">
-            <div class="ph">
-                <h2><span class="material-icons-round">tune</span>Layout Builder</h2>
-                <span style="font-size:12px;color:var(--ts)" id="elCount">0 elements</span>
-            </div>
-            <div class="add-bar">
-                <span class="lbl">Add:</span>
-                <button class="btn btn-o btn-s" onclick="addElement('text')"><span class="material-icons-round">title</span>Text</button>
-                <button class="btn btn-o btn-s" onclick="addElement('button')"><span class="material-icons-round">smart_button</span>Button</button>
-                <button class="btn btn-o btn-s" onclick="addElement('spacer')"><span class="material-icons-round">space_bar</span>Spacer</button>
-                <button class="btn btn-o btn-s" onclick="addElement('divider')"><span class="material-icons-round">horizontal_rule</span>Divider</button>
-                <button class="btn btn-o btn-s" onclick="addElement('card')"><span class="material-icons-round">crop_square</span>Card</button>
-                <button class="btn btn-o btn-s" onclick="addElement('row')"><span class="material-icons-round">view_column</span>Row</button>
-            </div>
-            <div class="pb" id="elementList"></div>
-            <div class="bg-sec">
-                <label>Background</label>
-                <div class="cf"><input type="color" id="bgColor" value="#F5F0FF" oninput="updatePreview()"><code id="bgColorCode">#F5F0FF</code></div>
-            </div>
-        </div>
-        <div>
-            <div class="panel" style="position:sticky;top:76px">
-                <div class="ph"><h2><span class="material-icons-round">phone_android</span>Live Preview</h2></div>
-                <div class="pb" style="display:flex;justify-content:center;padding:20px 12px">
-                    <div class="phone-frame"><div class="phone-camera"></div><iframe id="composePreview" src="preview/index.html" onload="onPreviewLoad()" style="width:100%;height:100%;border:none;background:white"></iframe></div>
+            <div class="titlebar-center">
+                <div class="device-picker-wrap">
+                    <button class="device-trigger" id="deviceTrigger" onclick="toggleDevicePopover(event)">
+                        <span class="material-icons-round">smartphone</span>
+                        <span class="device-trigger-label" id="deviceLabel">iPhone 15 Pro</span>
+                        <span class="device-trigger-dim" id="deviceDim">393 × 852</span>
+                        <span class="material-icons-round device-trigger-caret">expand_more</span>
+                    </button>
+                    <div class="device-popover" id="devicePopover" hidden></div>
+                </div>
+                <div class="view-modes">
+                    <button class="view-mode" data-mode="light" onclick="setViewMode('light')" title="Light only"><span class="material-icons-round">light_mode</span></button>
+                    <button class="view-mode active" data-mode="both" onclick="setViewMode('both')" title="Light + Dark"><span class="material-icons-round">compare</span></button>
+                    <button class="view-mode" data-mode="dark" onclick="setViewMode('dark')" title="Dark only"><span class="material-icons-round">dark_mode</span></button>
+                </div>
+                <div class="zoom-controls">
+                    <button class="iconbtn" onclick="zoomBy(0.8)" title="Zoom out"><span class="material-icons-round">remove</span></button>
+                    <button class="zoom-label" id="zoomLabel" onclick="resetZoom()" title="Click to fit to screen">Fit</button>
+                    <button class="iconbtn" onclick="zoomBy(1.25)" title="Zoom in"><span class="material-icons-round">add</span></button>
                 </div>
             </div>
+            <div class="titlebar-actions">
+                <button class="iconbtn" id="themeBtn" onclick="cycleTheme()" title="Theme: Auto"><span class="material-icons-round" id="themeIcon">brightness_auto</span></button>
+                <div class="token-field">
+                    <span class="material-icons-round token-field-icon">key</span>
+                    <input type="password" id="ghToken" placeholder="GitHub Token">
+                    <button class="iconbtn iconbtn-sm" onclick="toggleToken()" title="Show/hide"><span class="material-icons-round" id="tokenEye">visibility</span></button>
+                </div>
+                <button class="btn btn-g btn-s" onclick="resetToDefaults()"><span class="material-icons-round">restart_alt</span>Reset</button>
+                <button class="btn btn-o btn-s" onclick="copyJson()"><span class="material-icons-round">content_copy</span>Copy</button>
+                <button class="btn btn-p btn-s" onclick="deployConfig()"><span class="material-icons-round">cloud_upload</span>Deploy</button>
+            </div>
         </div>
-    </main>
+        <div class="window-body">
+            <aside class="sidebar">
+                <div class="sb-region sb-region-top">
+                    <div class="sb-section">
+                        <div class="sb-section-head"><span>Screens</span></div>
+                        <button class="sb-row active" id="tab-home" onclick="switchScreen('home')"><span class="material-icons-round sb-row-icon">home</span><span class="sb-row-label">Home</span></button>
+                        <button class="sb-row" id="tab-detail" onclick="switchScreen('detail')"><span class="material-icons-round sb-row-icon">article</span><span class="sb-row-label">Detail</span></button>
+                    </div>
+                </div>
+                <div class="sb-region sb-region-palette">
+                    <div class="sb-section">
+                        <div class="sb-section-head"><span>Add Element</span></div>
+                        <div class="palette">
+                            <button class="palette-btn" onclick="addElement('text')"><span class="material-icons-round">title</span><span>Text</span></button>
+                            <button class="palette-btn" onclick="addElement('button')"><span class="material-icons-round">smart_button</span><span>Button</span></button>
+                            <button class="palette-btn" onclick="addElement('icon')"><span class="material-icons-round">star</span><span>Icon</span></button>
+                            <button class="palette-btn" onclick="addElement('spacer')"><span class="material-icons-round">space_bar</span><span>Spacer</span></button>
+                            <button class="palette-btn" onclick="addElement('hspacer')"><span class="material-icons-round">swap_horiz</span><span>H Spacer</span></button>
+                            <button class="palette-btn" onclick="addElement('divider')"><span class="material-icons-round">horizontal_rule</span><span>Divider</span></button>
+                            <button class="palette-btn" onclick="addElement('card')"><span class="material-icons-round">crop_square</span><span>Card</span></button>
+                            <button class="palette-btn" onclick="addElement('row')"><span class="material-icons-round">view_column</span><span>Row</span></button>
+                        </div>
+                    </div>
+                    <div class="sb-section">
+                        <div class="sb-section-head"><span><span class="platform-pip ios"></span>iOS</span></div>
+                        <div class="palette">
+                            <button class="palette-btn ios-style" onclick="addIosButton()" title="System blue filled button"><span class="material-icons-round">smart_button</span><span>Button</span></button>
+                            <button class="palette-btn ios-style" onclick="addIosCard()" title="insetGrouped card"><span class="material-icons-round">credit_card</span><span>Card</span></button>
+                            <button class="palette-btn ios-style" onclick="addIosListCell()" title="List cell"><span class="material-icons-round">list</span><span>List Cell</span></button>
+                            <button class="palette-btn ios-style" onclick="addIosSection()" title="Section header"><span class="material-icons-round">title</span><span>Section</span></button>
+                        </div>
+                    </div>
+                    <div class="sb-section">
+                        <div class="sb-section-head"><span><span class="platform-pip material"></span>Material</span></div>
+                        <div class="palette">
+                            <button class="palette-btn material-style" onclick="addMaterialButton()" title="M3 filled"><span class="material-icons-round">smart_button</span><span>Filled</span></button>
+                            <button class="palette-btn material-style" onclick="addMaterialOutlinedButton()" title="M3 outlined"><span class="material-icons-round">crop_din</span><span>Outlined</span></button>
+                            <button class="palette-btn material-style" onclick="addMaterialCard()" title="M3 card"><span class="material-icons-round">view_day</span><span>Card</span></button>
+                            <button class="palette-btn material-style" onclick="addMaterialListItem()" title="M3 list item"><span class="material-icons-round">view_list</span><span>List Item</span></button>
+                        </div>
+                    </div>
+                    <div class="sb-section">
+                        <div class="sb-section-head"><span>Layout</span></div>
+                        <div class="palette">
+                            <button class="palette-btn" onclick="addColumnPreset()" title="Transparent vertical container"><span class="material-icons-round">view_agenda</span><span>Column</span></button>
+                            <button class="palette-btn" onclick="addListRowPreset()" title="Icon + title/subtitle + chevron"><span class="material-icons-round">format_list_bulleted</span><span>List Row</span></button>
+                            <button class="palette-btn" onclick="addHeadingPreset()" title="Large title text"><span class="material-icons-round">format_size</span><span>Heading</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sb-region sb-region-outline">
+                    <div class="sb-section-head sb-outline-head"><span>Outline</span><span class="sb-count" id="elCount">0</span></div>
+                    <div id="elementList" class="outline"></div>
+                </div>
+            </aside>
+            <main class="workspace">
+                <div class="workspace-content" id="workspaceContent">
+                    <div class="workspace-inner view-both" id="workspaceInner">
+                        <div class="phone-stack phone-light-stack">
+                            <div class="phone-outer" id="phoneOuter">
+                                <div class="phone-frame" id="phoneFrame">
+                                    <div class="phone-side-btn phone-side-btn-vu"></div>
+                                    <div class="phone-side-btn phone-side-btn-vd"></div>
+                                    <div class="phone-side-btn phone-side-btn-pw"></div>
+                                    <div class="phone-screen">
+                                        <div class="phone-camera notch-island"></div>
+                                        <iframe id="composePreview" src="preview/index.html" onload="onPreviewLoad()"></iframe>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="phone-caption">LIGHT</div>
+                        </div>
+                        <div class="phone-stack phone-dark-stack">
+                            <div class="phone-outer" id="phoneOuter2">
+                                <div class="phone-frame" id="phoneFrame2">
+                                    <div class="phone-side-btn phone-side-btn-vu"></div>
+                                    <div class="phone-side-btn phone-side-btn-vd"></div>
+                                    <div class="phone-side-btn phone-side-btn-pw"></div>
+                                    <div class="phone-screen">
+                                        <div class="phone-camera notch-island"></div>
+                                        <iframe id="darkPreview" src="preview/index.html" onload="onDarkLoad()"></iframe>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="phone-caption">DARK</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <aside class="inspector" id="inspector">
+                <div class="inspector-header" id="inspectorHeader">
+                    <span class="material-icons-round inspector-header-icon">tune</span>
+                    <div class="inspector-header-text"><span class="inspector-eyebrow">Inspector</span><h3 id="inspectorTitle">Canvas</h3></div>
+                </div>
+                <div class="inspector-body" id="inspectorBody"></div>
+            </aside>
+        </div>
+        <div class="statusbar">
+            <span class="sb" id="deployStatus"><span class="dot"></span><span id="deployStatusText">Ready</span></span>
+            <span class="statusbar-spacer"></span>
+            <span class="statusbar-info" id="statusbarInfo">Home</span>
+        </div>
+    </div>
     <div class="toast" id="toast"><span class="material-icons-round" id="toastIcon">check_circle</span><span id="toastMsg"></span></div>
 
 <script>
 const REPO='achatikyan',REPO_N='remotecompose';
+const BUILD_VERSION=84;
 const screens={
-    home:{file:'config.json',label:'Home',elements:[],bg:'#F5F0FF',scrollable:false,padding:null},
-    detail:{file:'config_detail.json',label:'Detail',elements:[],bg:'#F0F4F8',scrollable:false,padding:null}
+    home:{file:'config.json',label:'Home',elements:[],bg:'#F2F2F7',scrollable:true,padding:16},
+    detail:{file:'config_detail.json',label:'Detail',elements:[],bg:'#F2F2F7',scrollable:true,padding:16}
 };
 let activeScreen='home';
-let elements=[],dragIdx=null,nextId=1,expandedIdx=-1,expandedChildId=null,expandedGcId=null;
+let elements=[];
+let nextId=1;
+let selectedId=null;
+let dragId=null;
+let dragSiblingArr=null;
 function uid(){return String(nextId++)}
 function currentFile(){return screens[activeScreen].file}
 const defaultsHome=[
-    {type:'text',text:'Remote Compose',color:'#4A148C',fontSize:32},
-    {type:'spacer',height:4},
-    {type:'text',text:'Server-driven UI, rendered natively',color:'#7E57C2',fontSize:14},
-    {type:'spacer',height:20},
-    {type:'card',color:'#FFFFFF',cornerRadius:20,borderColor:'#E0D6F2',borderWidth:1,paddingH:20,paddingV:16,children:[
-        {type:'text',text:'Dynamic Layouts',color:'#1A1A2E',fontSize:18},
-        {type:'spacer',height:4},
-        {type:'text',text:'Add, remove, reorder UI elements from the web — no app update needed.',color:'#666666',fontSize:13}
-    ]},
-    {type:'spacer',height:10},
-    {type:'card',color:'#FFFFFF',cornerRadius:20,borderColor:'#E0D6F2',borderWidth:1,paddingH:20,paddingV:16,actionName:'card_tap',children:[
-        {type:'text',text:'Click Handling',color:'#1A1A2E',fontSize:18},
-        {type:'spacer',height:4},
-        {type:'text',text:'Tap this card — the click event is handled by the host app.',color:'#666666',fontSize:13}
-    ]},
-    {type:'spacer',height:10},
-    {type:'row',children:[
-        {type:'button',text:'Action A',color:'#6200EA',textColor:'#FFFFFF',fontSize:14,cornerRadius:24,actionName:'action_a'},
-        {type:'button',text:'Action B',color:'#00897B',textColor:'#FFFFFF',fontSize:14,cornerRadius:24,actionName:'action_b'}
-    ]},
-    {type:'spacer',height:6},
-    {type:'divider',color:'#E0D6F2',height:1},
-    {type:'spacer',height:6},
-    {type:'button',text:'Go to Detail Screen',color:'#4A148C',textColor:'#FFFFFF',fontSize:16,cornerRadius:28,actionName:'navigate:detail',borderColor:'#7E57C2',borderWidth:2},
     {type:'spacer',height:8},
-    {type:'text',text:'Change anything from the browser. No app update needed.',color:'#9CA3AF',fontSize:12}
+    {type:'text',text:'Remote Compose',color:'#1D1D1F',fontSize:28},
+    {type:'spacer',height:2},
+    {type:'text',text:'Server-driven UI, rendered natively',color:'#6E6E73',fontSize:13},
+    {type:'spacer',height:28},
+    {type:'text',text:'FEATURES',color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'spacer',height:8},
+    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
+        {type:'text',text:'Dynamic Layouts',color:'#1D1D1F',fontSize:15},
+        {type:'spacer',height:2},
+        {type:'text',text:'Add, remove, and reorder elements — no app update needed.',color:'#6E6E73',fontSize:13}
+    ]},
+    {type:'spacer',height:6},
+    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',actionName:'card_tap',children:[
+        {type:'text',text:'Tap to Test',color:'#1D1D1F',fontSize:15},
+        {type:'spacer',height:2},
+        {type:'text',text:'Click events fire through to the host app.',color:'#6E6E73',fontSize:13}
+    ]},
+    {type:'spacer',height:24},
+    {type:'text',text:'ACTIONS',color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'spacer',height:8},
+    {type:'row',children:[
+        {type:'button',text:'Primary',color:'#007AFF',textColor:'#FFFFFF',fontSize:15,cornerRadius:10,actionName:'action_a'},
+        {type:'button',text:'Secondary',color:'#34C759',textColor:'#FFFFFF',fontSize:15,cornerRadius:10,actionName:'action_b'}
+    ]},
+    {type:'spacer',height:20},
+    {type:'button',text:'Go to Detail',color:'#007AFF',textColor:'#FFFFFF',fontSize:17,cornerRadius:12,actionName:'navigate:detail'},
+    {type:'spacer',height:16},
+    {type:'text',text:'Change anything from the browser. No app update needed.',color:'#86868B',fontSize:12}
 ];
 const defaultsDetail=[
     {type:'spacer',height:8},
-    {type:'text',text:'Feature Showcase',color:'#1A1A2E',fontSize:26},
-    {type:'spacer',height:4},
-    {type:'text',text:'Everything below is server-driven',color:'#6B7280',fontSize:13},
-    {type:'spacer',height:16},
-    {type:'card',color:'#FFFFFF',cornerRadius:16,borderColor:'#E2E8F0',borderWidth:1,paddingH:18,paddingV:14,children:[
-        {type:'text',text:'Remote Layouts',color:'#6200EA',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively via Remote Compose.',color:'#6B7280',fontSize:12}
-    ]},
+    {type:'text',text:'Features',color:'#1D1D1F',fontSize:28},
+    {type:'spacer',height:2},
+    {type:'text',text:'Everything below is server-driven',color:'#6E6E73',fontSize:13},
+    {type:'spacer',height:24},
+    {type:'text',text:"WHAT'S INSIDE",color:'#6E6E73',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
-    {type:'card',color:'#FFFFFF',cornerRadius:16,borderColor:'#E2E8F0',borderWidth:1,paddingH:18,paddingV:14,children:[
-        {type:'text',text:'Click Actions',color:'#00897B',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Buttons fire HostAction events. The app handles them \u2014 toasts, navigation, or custom logic.',color:'#6B7280',fontSize:12}
+    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
+        {type:'text',text:'Remote Layouts',color:'#007AFF',fontSize:15},
+        {type:'spacer',height:2},
+        {type:'text',text:'Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively.',color:'#6E6E73',fontSize:13}
     ]},
+    {type:'spacer',height:6},
+    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
+        {type:'text',text:'Click Actions',color:'#34C759',fontSize:15},
+        {type:'spacer',height:2},
+        {type:'text',text:'Buttons fire HostAction events the app handles \u2014 toasts, navigation, or custom logic.',color:'#6E6E73',fontSize:13}
+    ]},
+    {type:'spacer',height:6},
+    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',actionName:'card_clicked',children:[
+        {type:'text',text:'Clickable Cards',color:'#FF3B30',fontSize:15},
+        {type:'spacer',height:2},
+        {type:'text',text:'Tap this card. The entire surface is a click target, not just a button.',color:'#6E6E73',fontSize:13}
+    ]},
+    {type:'spacer',height:24},
+    {type:'text',text:'TRY IT',color:'#6E6E73',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
-    {type:'card',color:'#FFFFFF',cornerRadius:16,borderColor:'#E2E8F0',borderWidth:1,paddingH:18,paddingV:14,actionName:'card_clicked',children:[
-        {type:'text',text:'Clickable Cards',color:'#C62828',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Tap this card. The entire surface is a click target, not just a button.',color:'#6B7280',fontSize:12}
-    ]},
-    {type:'spacer',height:12},
-    {type:'divider',color:'#E2E8F0',height:1},
-    {type:'spacer',height:12},
     {type:'row',children:[
-        {type:'button',text:'Toast',color:'#6200EA',textColor:'#FFFFFF',fontSize:13,cornerRadius:20,actionName:'show_toast'},
-        {type:'button',text:'Navigate',color:'#00897B',textColor:'#FFFFFF',fontSize:13,cornerRadius:20,actionName:'navigate:home'},
-        {type:'button',text:'Alert',color:'#C62828',textColor:'#FFFFFF',fontSize:13,cornerRadius:20,actionName:'show_alert'}
+        {type:'button',text:'Toast',color:'#007AFF',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'show_toast'},
+        {type:'button',text:'Navigate',color:'#34C759',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'navigate:home'},
+        {type:'button',text:'Alert',color:'#FF3B30',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'show_alert'}
     ]},
-    {type:'spacer',height:12},
-    {type:'text',text:'No app update required.',color:'#9CA3AF',fontSize:11}
+    {type:'spacer',height:20},
+    {type:'button',text:'Back to Home',color:'#FFFFFF',textColor:'#007AFF',fontSize:17,cornerRadius:12,actionName:'navigate:home',borderColor:'#D1D1D6',borderWidth:1},
+    {type:'spacer',height:16},
+    {type:'text',text:'No app update required. Edit anywhere, see it everywhere.',color:'#86868B',fontSize:12}
 ];
-function init(){const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;updateVersionLabel();fetchScreen('home');fetchScreen('detail')}
-const BUILD_VERSION=84;
+function init(){const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;applyStoredTheme();applyStoredViewMode();applyStoredDevice();watchWorkspaceResize();updateVersionLabel();fetchScreen('home');fetchScreen('detail')}
+function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
+function cycleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==null?'light':cur==='light'?'dark':null;if(next){document.documentElement.setAttribute('data-theme',next);localStorage.setItem('theme',next)}else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('theme')}updateThemeButton()}
+function updateThemeButton(){const m=document.documentElement.getAttribute('data-theme');const icon=document.getElementById('themeIcon');const btn=document.getElementById('themeBtn');if(!icon||!btn)return;if(m==='light'){icon.textContent='light_mode';btn.title='Theme: Light (click for Dark)'}else if(m==='dark'){icon.textContent='dark_mode';btn.title='Theme: Dark (click for Auto)'}else{icon.textContent='brightness_auto';btn.title='Theme: Auto (click for Light)'}}
+
+// === Device frame switcher ===
+const devices={
+    iphone15pm:{label:'iPhone 15 Pro Max',cat:'iOS',w:430,h:932,r:55,bezel:8,notch:'island'},
+    iphone15p:{label:'iPhone 15 Pro',cat:'iOS',w:393,h:852,r:50,bezel:8,notch:'island'},
+    iphone15:{label:'iPhone 15',cat:'iOS',w:393,h:852,r:48,bezel:6,notch:'island'},
+    iphone13:{label:'iPhone 13',cat:'iOS',w:390,h:844,r:44,bezel:6,notch:'dot'},
+    iphoneSE:{label:'iPhone SE',cat:'iOS',w:375,h:667,r:8,bezel:14,notch:'home'},
+    pixel8pro:{label:'Pixel 8 Pro',cat:'Google',w:412,h:892,r:24,bezel:5,notch:'hole'},
+    pixel8:{label:'Pixel 8',cat:'Google',w:412,h:915,r:22,bezel:5,notch:'hole'},
+    pixel7a:{label:'Pixel 7a',cat:'Google',w:412,h:915,r:18,bezel:5,notch:'hole'},
+    pixel6:{label:'Pixel 6',cat:'Google',w:412,h:915,r:18,bezel:6,notch:'hole'},
+    galaxyS24U:{label:'Galaxy S24 Ultra',cat:'Samsung',w:412,h:915,r:14,bezel:5,notch:'hole'},
+    galaxyS24:{label:'Galaxy S24',cat:'Samsung',w:412,h:892,r:18,bezel:5,notch:'hole'},
+    galaxyZFold:{label:'Galaxy Z Fold (closed)',cat:'Samsung',w:344,h:882,r:22,bezel:6,notch:'hole'},
+    galaxyA54:{label:'Galaxy A54',cat:'Samsung',w:412,h:915,r:18,bezel:6,notch:'hole'},
+    oneplus11:{label:'OnePlus 11',cat:'Other',w:412,h:919,r:18,bezel:5,notch:'hole'},
+    xiaomi13:{label:'Xiaomi 13',cat:'Other',w:393,h:874,r:18,bezel:5,notch:'hole'},
+    nothing2:{label:'Nothing Phone 2',cat:'Other',w:412,h:915,r:22,bezel:5,notch:'hole'},
+    generic:{label:'Generic Phone',cat:'Other',w:380,h:824,r:44,bezel:6,notch:'dot'},
+    ipadpro:{label:'iPad Pro 11"',cat:'Tablets',w:834,h:1194,r:18,bezel:14,notch:'none'},
+    ipadmini:{label:'iPad mini',cat:'Tablets',w:744,h:1133,r:20,bezel:12,notch:'none'},
+    galaxyTabS9:{label:'Galaxy Tab S9',cat:'Tablets',w:800,h:1280,r:16,bezel:12,notch:'none'}
+};
+const deviceCategoryOrder=['iOS','Google','Samsung','Other','Tablets'];
+const deviceOrder=Object.keys(devices);
+let currentDevice='iphone15p';
+let devicePopoverOpen=false;
+
+function setDevice(key){
+    const d=devices[key];if(!d)return;
+    const root=document.documentElement;
+    root.style.setProperty('--device-w',d.w+'px');
+    root.style.setProperty('--device-h',d.h+'px');
+    root.style.setProperty('--device-r',d.r+'px');
+    root.style.setProperty('--device-bezel',d.bezel+'px');
+    document.querySelectorAll('.phone-camera').forEach(c=>{c.className='phone-camera notch-'+d.notch});
+    document.querySelectorAll('.phone-frame').forEach(f=>{
+        f.setAttribute('data-home',d.notch==='home'?'1':'0');
+        f.setAttribute('data-tablet',d.notch==='none'?'1':'0');
+        f.setAttribute('data-buttons',d.notch==='none'?'0':'1');
+    });
+    document.getElementById('deviceLabel').textContent=d.label;
+    document.getElementById('deviceDim').textContent=d.w+' × '+d.h;
+    currentDevice=key;
+    localStorage.setItem('device',key);
+    if(devicePopoverOpen)renderDevicePopover();
+    requestAnimationFrame(()=>applyZoom());
+}
+
+// === View mode (Light / Both / Dark) ===
+let viewMode='both';
+const VALID_VIEW_MODES=['light','both','dark'];
+function setViewMode(mode){
+    if(!VALID_VIEW_MODES.includes(mode))mode='both';
+    viewMode=mode;
+    const inner=document.getElementById('workspaceInner');
+    if(inner){inner.classList.remove('view-light','view-dark','view-both');inner.classList.add('view-'+mode)}
+    document.querySelectorAll('.view-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+    localStorage.setItem('viewMode',mode);
+    requestAnimationFrame(()=>applyZoom());
+}
+function applyStoredViewMode(){const m=localStorage.getItem('viewMode');setViewMode(VALID_VIEW_MODES.includes(m)?m:'both')}
+
+// === Dark theme color transform (light → dark JSON) ===
+const lightToDark={
+    '#F2F2F7':'#000000','#FFFFFF':'#1C1C1E','#F5F5F7':'#1C1C1E',
+    '#1D1D1F':'#F5F5F7','#1A1A2E':'#F5F5F7','#1C1B1F':'#E6E1E5','#1A1A1F':'#F5F5F7',
+    '#6E6E73':'#A1A1A6','#6B7280':'#A1A1A6','#666666':'#999999','#49454F':'#CAC4D0',
+    '#86868B':'#8E8E93','#9CA3AF':'#8E8E93','#999999':'#8E8E93','#888888':'#8E8E93',
+    '#007AFF':'#0A84FF','#0062CC':'#409CFF',
+    '#34C759':'#30D158','#00897B':'#30D158',
+    '#FF3B30':'#FF453A','#C62828':'#FF453A',
+    '#D1D1D6':'#48484A','#E5E5EA':'#3A3A3C','#E2E8F0':'#48484A','#E0D6F2':'#48484A','#E7E0EC':'#49454F','#EEEEEE':'#48484A','#DDDDDD':'#48484A','#D0D0D0':'#48484A','#CCCCCC':'#48484A',
+    '#000000':'#FFFFFF','#333333':'#E6E6E6','#444444':'#CCCCCC','#7E57C2':'#D0BCFF','#6750A4':'#D0BCFF',
+    '#4A148C':'#D0BCFF','#6200EA':'#0A84FF',
+    '#F5F5F5':'#1C1C1E','#F0F4F8':'#000000','#F0EDF6':'#1C1C1E'
+};
+function hexToRgb(hex){const h=hex.replace('#','');if(h.length===8)return{a:parseInt(h.substr(0,2),16),r:parseInt(h.substr(2,2),16),g:parseInt(h.substr(4,2),16),b:parseInt(h.substr(6,2),16)};return{a:255,r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)}}
+function rgbToHex(c){const h=x=>x.toString(16).padStart(2,'0');return ('#'+h(c.r)+h(c.g)+h(c.b)).toUpperCase()}
+function luminance(c){return (0.299*c.r+0.587*c.g+0.114*c.b)/255}
+function darkColor(hex){
+    if(!hex||typeof hex!=='string')return hex;
+    const u=hex.toUpperCase();
+    if(u.endsWith('00')&&u.length===9)return hex;  // transparent
+    if(lightToDark[u])return lightToDark[u];
+    const rgb=hexToRgb(hex);
+    if(rgb.a===0)return hex;
+    const lum=luminance(rgb);
+    if(lum>0.7)return rgbToHex({r:Math.round(rgb.r*0.18),g:Math.round(rgb.g*0.18),b:Math.round(rgb.b*0.20)});
+    if(lum<0.3)return rgbToHex({r:Math.min(255,Math.round(rgb.r+(255-rgb.r)*0.85)),g:Math.min(255,Math.round(rgb.g+(255-rgb.g)*0.85)),b:Math.min(255,Math.round(rgb.b+(255-rgb.b)*0.85))});
+    return hex;
+}
+function toDarkConfig(cfg){return{...cfg,backgroundColor:darkColor(cfg.backgroundColor),elements:(cfg.elements||[]).map(toDarkEl)}}
+function toDarkEl(el){const o={...el};if(el.color)o.color=darkColor(el.color);if(el.textColor)o.textColor=darkColor(el.textColor);if(el.borderColor)o.borderColor=darkColor(el.borderColor);if(el.children)o.children=el.children.map(toDarkEl);return o}
+
+// === Dark preview iframe load handler ===
+function onDarkLoad(){setTimeout(sendToPreview,500);setTimeout(sendToPreview,1500);setTimeout(sendToPreview,3000);setTimeout(sendToPreview,5000)}
+function renderBlueprint(){/* removed — kept as no-op so callers don't crash */}
+function bpRenderEl(el,inRow){
+    const t=el.type;
+    if(t==='text'){
+        // Compose: Modifier.padding(bottom=8).padding(horizontal=padH,vertical=padV)
+        // = top:padV, right:padH, bottom:padV+8, left:padH
+        const padH=el.paddingH||0;
+        const padV=el.paddingV||0;
+        const fs=el.fontSize||16;
+        return `<div class="bp-el bp-text" style="padding:${padV}px ${padH}px ${padV+8}px ${padH}px${inRow?'':';width:100%'}">
+            <span class="bp-label">Text</span>
+            <span class="bp-text-content" style="font-size:${fs}px">${esc(el.text||'')}</span>
+            <span class="bp-dims">${fs}sp</span>
+        </div>`;
+    }
+    if(t==='button'){
+        // Compose: fillMaxWidth (unless in row), clip+bg, padding(h=padH||32, v=padV||14)
+        const radius=el.cornerRadius!=null?el.cornerRadius:24;
+        const fs=el.fontSize||16;
+        const padH=el.paddingH!=null?el.paddingH:32;
+        const padV=el.paddingV!=null?el.paddingV:14;
+        return `<div class="bp-el bp-button" style="border-radius:${radius}px;padding:${padV}px ${padH}px${inRow?'':';width:100%'}">
+            <span class="bp-label">Button</span>
+            <span class="bp-button-content" style="font-size:${fs}px">${esc(el.text||'Button')}</span>
+            <span class="bp-dims">r=${radius} · ${fs}sp</span>
+        </div>`;
+    }
+    if(t==='spacer'){
+        // Compose: Spacer(Modifier.height(h.dp)) — just height, full row width
+        const h=el.height||16;
+        return `<div class="bp-spacer" style="height:${h}px">↕ ${h}dp</div>`;
+    }
+    if(t==='hspacer'){
+        // Compose Wasm previewer doesn't render hspacer (known gap); blueprint shows it for clarity
+        const w=el.width||16;
+        return `<div class="bp-hspacer" style="width:${w}px;height:14px" title="hspacer is not rendered by Wasm preview">↔ ${w}</div>`;
+    }
+    if(t==='divider'){
+        // Compose: HorizontalDivider — fillMaxWidth, thickness, no extra padding
+        const h=el.height||1;
+        return `<div class="bp-divider" style="height:${h}px"><span class="bp-label">Divider · ${h}dp</span></div>`;
+    }
+    if(t==='card'){
+        // Compose: fillMaxWidth, clip+bg+border+click, padding(h=padH||16, v=padV||16)
+        // Inner Column: fillMaxWidth + horizontalAlignment from el.align + Top arrangement
+        const radius=el.cornerRadius!=null?el.cornerRadius:16;
+        const padH=el.paddingH!=null?el.paddingH:16;
+        const padV=el.paddingV!=null?el.paddingV:16;
+        const align=el.align||'center';
+        const click=el.actionName?' · click':'';
+        let h=`<div class="bp-el bp-card" data-align="${align}" style="border-radius:${radius}px;padding:${padV}px ${padH}px${inRow?'':';width:100%'}">
+            <span class="bp-label">Card${click}</span>`;
+        if(el.children)for(const c of el.children)h+=bpRenderEl(c,false);
+        h+=`<span class="bp-dims">r=${radius} · p=${padH}/${padV}</span></div>`;
+        return h;
+    }
+    if(t==='row'){
+        // Compose: fillMaxWidth, padding(vertical=4), SpaceEvenly horizontally, CenterVertically
+        let h=`<div class="bp-el bp-row" style="padding:4px 0"><span class="bp-label">Row</span>`;
+        if(el.children)for(const c of el.children)h+=bpRenderEl(c,true);
+        h+='</div>';
+        return h;
+    }
+    if(t==='icon'){
+        // Note: Wasm Compose previewer doesn't have an icon branch; blueprint marks unrendered
+        const fs=el.fontSize||24;
+        return `<div class="bp-el bp-icon" style="width:${fs+8}px;height:${fs+8}px;font-size:${Math.floor(fs*0.6)}px" title="icon is not rendered by Wasm preview"><span class="bp-label">Icon</span>${esc(el.text||'·')}<span class="bp-dims">${fs}dp</span></div>`;
+    }
+    return '';
+}
+
+// === Zoom ===
+let zoomMode='fit';
+// Workspace-content has CSS padding 36px (top/bot) + 24px (left/right). Subtract to get usable area.
+const WS_PAD_H=48;  // 24*2
+const WS_PAD_V=72;  // 36*2 — was wrong (48) before
+const VIEW_GAP=32;   // .workspace-inner.view-both { gap: 32px }
+const BP_LABEL_HEAD=22;  // blueprint label sits 22px above frame; reserve so it isn't clipped
+
+function fitReferences(d){
+    const phoneW=d.w+d.bezel*2, phoneH=d.h+d.bezel*2;
+    const captionH=22;  // .phone-caption: ~10px font + 10px margin
+    if(viewMode==='light'||viewMode==='dark')return{refW:phoneW,refH:phoneH+captionH};
+    return{refW:phoneW*2+VIEW_GAP,refH:phoneH+captionH};  // both = two identical phones
+}
+function computeFitScale(){
+    const d=devices[currentDevice];if(!d)return 1;
+    const content=document.getElementById('workspaceContent');if(!content)return 1;
+    const availW=Math.max(0,content.clientWidth-WS_PAD_H);
+    const availH=Math.max(0,content.clientHeight-WS_PAD_V);
+    const {refW,refH}=fitReferences(d);
+    if(refW<=0||refH<=0)return 1;
+    return Math.max(0.1,Math.min(availW/refW,availH/refH,1));
+}
+function applyZoom(){
+    const d=devices[currentDevice];if(!d)return;
+    const phoneW=d.w+d.bezel*2, phoneH=d.h+d.bezel*2;
+    const scale=zoomMode==='fit'?computeFitScale():zoomMode;
+    document.querySelectorAll('.phone-frame').forEach(f=>{f.style.transform=`scale(${scale})`});
+    document.querySelectorAll('.phone-outer').forEach(o=>{o.style.width=(phoneW*scale)+'px';o.style.height=(phoneH*scale)+'px'});
+    const lbl=document.getElementById('zoomLabel');
+    if(lbl)lbl.textContent=zoomMode==='fit'?'Fit':Math.round(scale*100)+'%';
+}
+function zoomBy(factor){
+    let cur=zoomMode==='fit'?computeFitScale():zoomMode;
+    cur=Math.max(0.1,Math.min(4,cur*factor));
+    zoomMode=cur;
+    applyZoom();
+}
+function resetZoom(){zoomMode='fit';applyZoom()}
+function getCurrentScale(){return computeFitScale()}
+function watchWorkspaceResize(){
+    const content=document.getElementById('workspaceContent');
+    if(!content||!window.ResizeObserver)return;
+    const ro=new ResizeObserver(()=>{if(zoomMode==='fit')applyZoom()});
+    ro.observe(content);
+}
+function renderDevicePopover(){
+    const pop=document.getElementById('devicePopover');if(!pop)return;
+    const cats={};
+    for(const key of deviceOrder){const d=devices[key];(cats[d.cat]=cats[d.cat]||[]).push({key,...d})}
+    let html='';
+    for(const cat of deviceCategoryOrder){
+        if(!cats[cat])continue;
+        html+=`<div class="device-popover-group"><h4>${cat}</h4>`;
+        for(const d of cats[cat]){
+            const active=d.key===currentDevice;
+            html+=`<button class="device-popover-item${active?' active':''}" onclick="setDevice('${d.key}');toggleDevicePopover(event)"><span class="material-icons-round device-check">${active?'check':''}</span><span class="device-name">${d.label}</span><span class="device-dim">${d.w}×${d.h}</span></button>`;
+        }
+        html+='</div>';
+    }
+    pop.innerHTML=html;
+}
+function toggleDevicePopover(e){
+    if(e)e.stopPropagation();
+    devicePopoverOpen=!devicePopoverOpen;
+    const pop=document.getElementById('devicePopover');
+    if(devicePopoverOpen){renderDevicePopover();pop.hidden=false;setTimeout(()=>document.addEventListener('click',closeDevicePopoverOnOutside),0)}
+    else{pop.hidden=true;document.removeEventListener('click',closeDevicePopoverOnOutside)}
+}
+function closeDevicePopoverOnOutside(e){
+    const pop=document.getElementById('devicePopover');
+    const trig=document.getElementById('deviceTrigger');
+    if(pop&&!pop.contains(e.target)&&trig&&!trig.contains(e.target)){
+        devicePopoverOpen=false;pop.hidden=true;
+        document.removeEventListener('click',closeDevicePopoverOnOutside);
+    }
+}
+function applyStoredDevice(){const saved=localStorage.getItem('device');setDevice(saved&&devices[saved]?saved:'iphone15p')}
+
 function updateVersionLabel(){document.getElementById('versionLabel').textContent='0.0.'+BUILD_VERSION+'-alpha'}
 async function fetchScreen(key){
     const s=screens[key];
     try{const r=await fetch(s.file+'?'+Date.now());if(r.ok){const c=await r.json();s.bg=c.backgroundColor||s.bg;if(c.scrollable!=null)s.scrollable=c.scrollable;if(c.padding!=null)s.padding=c.padding;s.elements=(c.elements||[]).map(e=>assignIds(e));nextId=Math.max(nextId,maxId(s.elements)+1)}else{loadScreenDefs(key)}}catch{loadScreenDefs(key)}
     if(key===activeScreen)activateScreen()}
-const defaultsEstimates=[
-    {type:'spacer',height:4},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:0,paddingV:0,borderColor:'#D0D0D0',borderWidth:2,align:'start',actionName:'navigate:estimate_detail',children:[
-        {type:'card',color:'#00BCD4',cornerRadius:0,paddingH:14,paddingV:6,align:'start',children:[{type:'text',text:'Best',color:'#FFFFFF',fontSize:13}]},
-        {type:'card',color:'#FFFFFF',cornerRadius:0,paddingH:14,paddingV:10,align:'start',children:[
-            {type:'text',text:'Test Estimate',color:'#1A1A1A',fontSize:18},
-            {type:'spacer',height:4},
-            {type:'text',text:'TOTAL',color:'#999999',fontSize:10},
-            {type:'spacer',height:4},
-            {type:'text',text:'$3,012.99',color:'#1A1A1A',fontSize:17},
-            {type:'spacer',height:6},
-            {type:'text',text:'3 ITEMS',color:'#00BCD4',fontSize:11},
-            {type:'spacer',height:4},
-            {type:'text',text:'1 Service(s), 1 Equipment, 1 Material(s)',color:'#666666',fontSize:12},
-            {type:'spacer',height:8},
-            {type:'button',text:'+  Add items',color:'#FFFFFF',textColor:'#333333',fontSize:13,cornerRadius:20,borderColor:'#DDDDDD',borderWidth:1,actionName:'add_items_1'}
-        ]},
-        {type:'divider',color:'#EEEEEE',height:1},
-        {type:'card',color:'#FFFFFF',cornerRadius:0,paddingH:14,paddingV:8,align:'start',children:[{type:'text',text:'Recommend',color:'#444444',fontSize:13}]}
-    ]}
-];
-const defaultsEstimateDetail=[
-    {type:'card',color:'#F5F5F5',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
-        {type:'text',text:'Test Estimate',color:'#1A1A1A',fontSize:22},
-        {type:'button',text:'Generate Name and Summary',color:'#1A1A1A',textColor:'#FFFFFF',fontSize:13,cornerRadius:20,actionName:'generate_summary'}
-    ]},
-    {type:'spacer',height:4},
-    {type:'card',color:'#FFFFFF',cornerRadius:0,paddingH:16,paddingV:16,align:'start',borderColor:'#EEEEEE',borderWidth:1,actionName:'add_summary',children:[
-        {type:'row',children:[{type:'text',text:'Summary',color:'#1A1A1A',fontSize:16},{type:'text',text:'Add',color:'#2196F3',fontSize:14}]}
-    ]},
-    {type:'divider',color:'#EEEEEE',height:1},
-    {type:'card',color:'#FFFFFF',cornerRadius:0,paddingH:16,paddingV:16,align:'start',borderColor:'#EEEEEE',borderWidth:1,actionName:'add_documents',children:[
-        {type:'row',children:[{type:'text',text:'Documents',color:'#1A1A1A',fontSize:16},{type:'text',text:'Add',color:'#2196F3',fontSize:14}]}
-    ]},
-    {type:'divider',color:'#EEEEEE',height:1},
-    {type:'card',color:'#FFFFFF',cornerRadius:0,paddingH:16,paddingV:16,align:'start',borderColor:'#EEEEEE',borderWidth:1,actionName:'add_items',children:[
-        {type:'row',children:[{type:'text',text:'Items',color:'#1A1A1A',fontSize:16},{type:'text',text:'Add',color:'#2196F3',fontSize:14}]},
-        {type:'text',text:'No items added',color:'#999999',fontSize:13}
-    ]},
-    {type:'spacer',height:12},
-    {type:'divider',color:'#EEEEEE',height:1},
-    {type:'spacer',height:8},
-    {type:'row',children:[{type:'text',text:'Total',color:'#1A1A1A',fontSize:18},{type:'text',text:'$3,012.99',color:'#1A1A1A',fontSize:18}]}
-];
-function loadScreenDefs(key){const m={home:defaultsHome,detail:defaultsDetail};const defs=m[key]||[];screens[key].elements=defs.map(e=>assignIds(JSON.parse(JSON.stringify(e))))}
-function activateScreen(){const s=screens[activeScreen];elements=s.elements;document.getElementById('bgColor').value=s.bg;document.getElementById('bgColorCode').textContent=s.bg.toUpperCase();expandedIdx=-1;expandedChildId=null;expandedGcId=null;render()}
-function switchScreen(key){if(key===activeScreen)return;screens[activeScreen].elements=elements;screens[activeScreen].bg=document.getElementById('bgColor').value;activeScreen=key;document.querySelectorAll('.screen-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+key).classList.add('active');activateScreen()}
+function loadScreenDefs(key){const m={home:defaultsHome,detail:defaultsDetail};const defs=m[key]||[];if(screens[key])screens[key].elements=defs.map(e=>assignIds(JSON.parse(JSON.stringify(e))))}
+function activateScreen(){elements=screens[activeScreen].elements;selectedId=null;const info=document.getElementById('statusbarInfo');if(info)info.textContent=screens[activeScreen].label;render()}
+function switchScreen(key){if(key===activeScreen||!screens[key])return;screens[activeScreen].elements=elements;activeScreen=key;document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+key).classList.add('active');activateScreen()}
 function assignIds(e){e={...e,id:e.id||uid()};if(e.children)e.children=e.children.map(c=>assignIds({...c}));return e}
 function maxId(els){let m=0;els.forEach(e=>{m=Math.max(m,parseInt(e.id)||0);if(e.children)m=Math.max(m,maxId(e.children))});return m}
-function resetToDefaults(){nextId=1;loadScreenDefs('home');loadScreenDefs('detail');loadScreenDefs('estimates');loadScreenDefs('estimate_detail');activateScreen();showToast('Reset to defaults','restart_alt')}
-function addElement(type){const el={type,id:uid()};
-    if(type==='text'){el.text='New text';el.color='#000000';el.fontSize=16}
-    else if(type==='button'){el.text='Button';el.color='#6200EA';el.textColor='#FFFFFF';el.fontSize=16;el.cornerRadius=24;el.actionName='btn_'+el.id}
+function resetToDefaults(){nextId=1;loadScreenDefs('home');loadScreenDefs('detail');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
+// === Find / mutate by id ===
+function findById(id,els){els=els||elements;for(let i=0;i<els.length;i++){if(els[i].id===id)return{el:els[i],parent:els,idx:i};if(els[i].children){const r=findById(id,els[i].children);if(r)return r}}return null}
+function findParentOf(id,els){els=els||elements;for(const e of els){if(e.id===id)return els;if(e.children){const r=findParentOf(id,e.children);if(r)return r}}return null}
+function setSelected(id){if(selectedId===id)return;selectedId=id;render()}
+function setField(id,field,value,isInt){
+    const r=findById(id);if(!r)return;
+    if(isInt)value=parseInt(value)||0;
+    r.el[field]=value;
+    if(['text','actionName','height','width'].includes(field)){
+        const sum=document.querySelector(`.outline-row[data-id="${id}"] .outline-summary`);
+        if(sum)sum.textContent=summaryOf(r.el);
+    }
+    updatePreview();
+}
+function setFieldBool(id,field,value){const r=findById(id);if(!r)return;r.el[field]=!!value;updatePreview()}
+function setFieldChoice(id,field,value){const r=findById(id);if(!r)return;r.el[field]=value;updatePreview();renderInspector()}
+function stepperBy(id,field,delta,min,max){
+    const r=findById(id);if(!r)return;
+    let v=(parseInt(r.el[field])||0)+delta;
+    if(min!=null)v=Math.max(min,v);
+    if(max!=null)v=Math.min(max,v);
+    r.el[field]=v;
+    render();
+}
+
+// === Element factories ===
+function newElement(type){
+    const el={type,id:uid()};
+    if(type==='text'){el.text='New text';el.color='#1D1D1F';el.fontSize=16}
+    else if(type==='button'){el.text='Button';el.color='#007AFF';el.textColor='#FFFFFF';el.fontSize=16;el.cornerRadius=20;el.actionName='btn_'+el.id}
     else if(type==='spacer'){el.height=16}
+    else if(type==='hspacer'){el.width=16}
     else if(type==='divider'){el.color='#CCCCCC';el.height=1}
-    else if(type==='card'){el.color='#FFFFFF';el.cornerRadius=16;el.paddingH=16;el.paddingV=16;el.children=[{type:'text',id:uid(),text:'Card content',color:'#333333',fontSize:14}]}
-    else if(type==='row'){el.children=[{type:'button',id:uid(),text:'Left',color:'#6200EA',textColor:'#FFFFFF',fontSize:14,cornerRadius:20},{type:'button',id:uid(),text:'Right',color:'#00897B',textColor:'#FFFFFF',fontSize:14,cornerRadius:20}]}
-    elements.push(el);render()}
-function removeElement(idx){if(expandedIdx===idx)expandedIdx=-1;else if(expandedIdx>idx)expandedIdx--;elements.splice(idx,1);render()}
-function toggleExpand(idx){expandedIdx=expandedIdx===idx?-1:idx;const cards=document.querySelectorAll('.el-card');cards.forEach((c,i)=>{if(i===expandedIdx)c.classList.add('expanded');else c.classList.remove('expanded')})}
-function onFieldChange(idx,field,value){if(field==='fontSize'||field==='height'||field==='width'||field==='cornerRadius'||field==='borderWidth'||field==='paddingH'||field==='paddingV')value=parseInt(value)||0;elements[idx][field]=value;updatePreview()}
-function onChildField(parentIdx,childIdx,field,value){if(field==='fontSize'||field==='cornerRadius'||field==='height'||field==='width'||field==='borderWidth'||field==='paddingH'||field==='paddingV')value=parseInt(value)||0;elements[parentIdx].children[childIdx][field]=value;updatePreview()}
-function onGrandchildField(parentIdx,childIdx,gcIdx,field,value){if(field==='fontSize'||field==='cornerRadius'||field==='height'||field==='width'||field==='borderWidth'||field==='paddingH'||field==='paddingV')value=parseInt(value)||0;elements[parentIdx].children[childIdx].children[gcIdx][field]=value;updatePreview()}
-function removeGrandchild(pi,ci,gi){elements[pi].children[ci].children.splice(gi,1);render()}
-function toggleGcExpand(pi,ci,gi){const id='gc-'+pi+'-'+ci+'-'+gi;const el=document.getElementById(id);if(!el)return;const was=el.classList.contains('child-expanded');document.querySelectorAll('.child-item .child-item').forEach(c=>c.classList.remove('child-expanded'));if(!was){el.classList.add('child-expanded');expandedGcId=id}else{expandedGcId=null}}
-function buildGcEditor(gc,i,ci,gi){
-    const f=(field,val)=>`onGrandchildField(${i},${ci},${gi},'${field}',this.value)`;
-    let html='';
-    if(gc.type==='text'){
-        html+=`<div class="field"><label>Text</label><input type="text" value="${esc(gc.text||'')}" oninput="${f('text')}"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${gc.fontSize||14}" oninput="${f('fontSize')}"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${gc.color||'#000000'}" oninput="${f('color')}"><code>${(gc.color||'#000000').toUpperCase()}</code></div></div></div>
-        <div class="fr"><div class="field"><label>Pad H</label><input type="number" min="0" max="50" value="${gc.paddingH||0}" oninput="${f('paddingH')}"></div>
-        <div class="field"><label>Pad V</label><input type="number" min="0" max="50" value="${gc.paddingV||0}" oninput="${f('paddingV')}"></div></div>`;
-    } else if(gc.type==='button'){
-        html+=`<div class="field"><label>Label</label><input type="text" value="${esc(gc.text||'')}" oninput="${f('text')}"></div>
-        <div class="field"><label>Action</label><input type="text" value="${esc(gc.actionName||'')}" oninput="${f('actionName')}" placeholder="e.g. navigate:detail"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${gc.fontSize||14}" oninput="${f('fontSize')}"></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${gc.cornerRadius||20}" oninput="${f('cornerRadius')}"></div></div>
-        <div class="fr"><div class="field"><label>BG</label><div class="cf"><input type="color" value="${gc.color||'#6200EA'}" oninput="${f('color')}"><code>${(gc.color||'#6200EA').toUpperCase()}</code></div></div>
-        <div class="field"><label>Text</label><div class="cf"><input type="color" value="${gc.textColor||'#FFFFFF'}" oninput="${f('textColor')}"><code>${(gc.textColor||'#FFFFFF').toUpperCase()}</code></div></div></div>
-        <div class="fr"><div class="field"><label>Border</label><div class="cf"><input type="color" value="${gc.borderColor||'#000000'}" oninput="${f('borderColor')}"><code>${(gc.borderColor||'').toUpperCase()||'none'}</code></div></div>
-        <div class="field"><label>Border W</label><input type="number" min="0" max="10" value="${gc.borderWidth||0}" oninput="${f('borderWidth')}"></div></div>`;
-    } else if(gc.type==='spacer'){
-        html+=`<div class="field"><label>Height (dp)</label><input type="number" min="1" max="200" value="${gc.height||16}" oninput="${f('height')}"></div>`;
-    } else if(gc.type==='hspacer'){
-        html+=`<div class="field"><label>Width (dp)</label><input type="number" min="1" max="200" value="${gc.width||16}" oninput="${f('width')}"></div>`;
-    } else if(gc.type==='divider'){
-        html+=`<div class="fr"><div class="field"><label>Height</label><input type="number" min="1" max="10" value="${gc.height||1}" oninput="${f('height')}"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${gc.color||'#CCCCCC'}" oninput="${f('color')}"><code>${(gc.color||'#CCCCCC').toUpperCase()}</code></div></div></div>`;
-    } else if(gc.type==='card'){
-        html+=`<div class="fr"><div class="field"><label>BG</label><div class="cf"><input type="color" value="${gc.color||'#FFFFFF'}" oninput="${f('color')}"><code>${(gc.color||'#FFFFFF').toUpperCase()}</code></div></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${gc.cornerRadius||0}" oninput="${f('cornerRadius')}"></div></div>
-        <div class="fr"><div class="field"><label>Pad H</label><input type="number" min="0" max="50" value="${gc.paddingH||0}" oninput="${f('paddingH')}"></div>
-        <div class="field"><label>Pad V</label><input type="number" min="0" max="50" value="${gc.paddingV||0}" oninput="${f('paddingV')}"></div></div>`;
-    }
-    return html||'<div style="font-size:11px;color:#999">No editable properties</div>'}
-function addChild(parentIdx,type){const ch={type,id:uid()};
-    if(type==='text'){ch.text='New text';ch.color='#333333';ch.fontSize=14}
-    else if(type==='button'){ch.text='Button';ch.color='#6200EA';ch.textColor='#FFFFFF';ch.fontSize=14;ch.cornerRadius=20}
-    else if(type==='spacer'){ch.height=16}
-    else if(type==='hspacer'){ch.width=16}
-    else if(type==='divider'){ch.color='#CCCCCC';ch.height=1}
-    else if(type==='card'){ch.color='#FFFFFF';ch.cornerRadius=0;ch.paddingH=14;ch.paddingV=10;ch.children=[]}
-    if(!elements[parentIdx].children)elements[parentIdx].children=[];elements[parentIdx].children.push(ch);render()}
-function removeChild(parentIdx,childIdx){elements[parentIdx].children.splice(childIdx,1);render()}
+    else if(type==='card'){el.color='#FFFFFF';el.cornerRadius=14;el.paddingH=16;el.paddingV=14;el.children=[{type:'text',id:uid(),text:'Card content',color:'#333333',fontSize:14}]}
+    else if(type==='row'){el.children=[{type:'button',id:uid(),text:'Left',color:'#007AFF',textColor:'#FFFFFF',fontSize:14,cornerRadius:18},{type:'button',id:uid(),text:'Right',color:'#34C759',textColor:'#FFFFFF',fontSize:14,cornerRadius:18}]}
+    else if(type==='icon'){el.text='star';el.color='#1D1D1F';el.fontSize=24}
+    return el;
+}
+function addElement(type){const el=newElement(type);elements.push(el);selectedId=el.id;render()}
 
-let childDragInfo=null;
-function onDragStart(e,idx){dragIdx=idx;childDragInfo=null;e.dataTransfer.effectAllowed='move';e.currentTarget.classList.add('dragging')}
-function onDragEnd(){dragIdx=null;document.querySelectorAll('.el-card').forEach(c=>c.classList.remove('dragging','drag-over'))}
-function onDragOver(e,idx){e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.el-card').forEach(c=>c.classList.remove('drag-over'));e.currentTarget.closest('.el-card')?.classList.add('drag-over')}
-function onDrop(e,idx){e.preventDefault();if(dragIdx===null||dragIdx===idx)return;const m=elements.splice(dragIdx,1)[0];elements.splice(idx,0,m);dragIdx=null;render()}
+// === Composition presets (build from existing primitives) ===
+function addColumnPreset(){
+    const id=uid();
+    elements.push({
+        type:'card',id:id,color:'#00000000',cornerRadius:0,paddingH:0,paddingV:8,align:'start',
+        children:[{type:'text',id:uid(),text:'Section',color:'#6E6E73',fontSize:13}]
+    });
+    selectedId=id;render();
+}
+function addListRowPreset(){
+    const id=uid();
+    const innerId=uid();
+    elements.push({
+        type:'row',id:id,
+        children:[
+            {type:'icon',id:uid(),text:'star',color:'#007AFF',fontSize:20},
+            {type:'card',id:innerId,color:'#00000000',cornerRadius:0,paddingH:12,paddingV:0,align:'start',children:[
+                {type:'text',id:uid(),text:'Title',color:'#1D1D1F',fontSize:15},
+                {type:'spacer',id:uid(),height:2},
+                {type:'text',id:uid(),text:'Subtitle',color:'#6E6E73',fontSize:12}
+            ]},
+            {type:'text',id:uid(),text:'›',color:'#86868B',fontSize:20}
+        ]
+    });
+    selectedId=id;render();
+}
+function addHeadingPreset(){
+    const id=uid();
+    elements.push({type:'text',id:id,text:'Heading',color:'#1D1D1F',fontSize:28,paddingV:4});
+    selectedId=id;render();
+}
 
-function onChildDragStart(e,pi,ci){e.stopPropagation();e.stopImmediatePropagation();childDragInfo={type:'child',pi,ci};dragIdx=null;e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(e.currentTarget,0,0);e.currentTarget.classList.add('dragging')}
-function onChildDragEnd(e){childDragInfo=null;document.querySelectorAll('.child-item').forEach(c=>c.classList.remove('dragging','drag-over'))}
-function onChildDragOver(e,pi,ci){e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';document.querySelectorAll('.child-item').forEach(c=>c.classList.remove('drag-over'));e.currentTarget.closest('.child-item')?.classList.add('drag-over')}
-function onChildDrop(e,pi,ci){e.preventDefault();e.stopPropagation();if(!childDragInfo||childDragInfo.type!=='child'||childDragInfo.pi!==pi||childDragInfo.ci===ci)return;const arr=elements[pi].children;const m=arr.splice(childDragInfo.ci,1)[0];arr.splice(ci,0,m);childDragInfo=null;render()}
+// === iOS / macOS widget presets (system blue, system grays) ===
+function addIosButton(){
+    const id=uid();
+    elements.push({type:'button',id,text:'Action',color:'#007AFF',textColor:'#FFFFFF',fontSize:17,cornerRadius:10,paddingH:24,paddingV:12,actionName:'btn_'+id});
+    selectedId=id;render();
+}
+function addIosCard(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
+        {type:'text',id:uid(),text:'Title',color:'#1D1D1F',fontSize:15},
+        {type:'spacer',id:uid(),height:2},
+        {type:'text',id:uid(),text:'Description',color:'#6E6E73',fontSize:13}
+    ]});
+    selectedId=id;render();
+}
+function addIosListCell(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:12,align:'start',actionName:'cell_'+id,children:[
+        {type:'text',id:uid(),text:'Settings',color:'#1D1D1F',fontSize:15},
+        {type:'spacer',id:uid(),height:2},
+        {type:'text',id:uid(),text:'General preferences',color:'#6E6E73',fontSize:13}
+    ]});
+    selectedId=id;render();
+}
+function addIosSection(){
+    const id=uid();
+    elements.push({type:'text',id,text:'SECTION',color:'#6E6E73',fontSize:11,paddingH:4});
+    selectedId=id;render();
+}
 
-function onGcDragStart(e,pi,ci,gi){e.stopPropagation();e.stopImmediatePropagation();childDragInfo={type:'gc',pi,ci,gi};dragIdx=null;e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(e.currentTarget,0,0);e.currentTarget.classList.add('dragging')}
-function onGcDragOver(e,pi,ci,gi){e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';document.querySelectorAll('.child-item .child-item').forEach(c=>c.classList.remove('drag-over'));e.currentTarget.closest('.child-item')?.classList.add('drag-over')}
-function onGcDrop(e,pi,ci,gi){e.preventDefault();e.stopPropagation();if(!childDragInfo||childDragInfo.type!=='gc'||childDragInfo.pi!==pi||childDragInfo.ci!==ci||childDragInfo.gi===gi)return;const arr=elements[pi].children[ci].children;const m=arr.splice(childDragInfo.gi,1)[0];arr.splice(gi,0,m);childDragInfo=null;render()}
+// === Material widget presets (M3 primary, M3 list, M3 outlined) ===
+function addMaterialButton(){
+    const id=uid();
+    elements.push({type:'button',id,text:'Button',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
+    selectedId=id;render();
+}
+function addMaterialOutlinedButton(){
+    const id=uid();
+    elements.push({type:'button',id,text:'Button',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#6750A4',borderWidth:1,actionName:'btn_'+id});
+    selectedId=id;render();
+}
+function addMaterialCard(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#E7E0EC',borderWidth:1,align:'start',children:[
+        {type:'text',id:uid(),text:'Title',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',id:uid(),height:4},
+        {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
+    ]});
+    selectedId=id;render();
+}
+function addMaterialListItem(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:0,paddingH:16,paddingV:14,align:'start',actionName:'item_'+id,children:[
+        {type:'text',id:uid(),text:'Item title',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',id:uid(),height:2},
+        {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
+    ]});
+    selectedId=id;render();
+}
+function addChildById(parentId,type){
+    const r=findById(parentId);if(!r)return;
+    if(!r.el.children)r.el.children=[];
+    const ch=newElement(type);
+    if(type==='text')ch.fontSize=14;
+    if(type==='button'){ch.fontSize=14;ch.cornerRadius=18}
+    r.el.children.push(ch);
+    selectedId=ch.id;
+    render();
+}
+function removeById(id){
+    const arr=findParentOf(id);if(!arr)return;
+    const idx=arr.findIndex(e=>e.id===id);
+    if(idx>=0)arr.splice(idx,1);
+    if(selectedId===id)selectedId=null;
+    render();
+}
 
-function render(){
+// === Canvas (document) ===
+function setBackground(value){screens[activeScreen].bg=value.toUpperCase();updatePreview();renderInspector()}
+function setScrollable(checked){screens[activeScreen].scrollable=!!checked;updatePreview()}
+
+// === Drag/drop (same-parent reorder) ===
+function onRowDragStart(e,id){e.stopPropagation();dragId=id;dragSiblingArr=findParentOf(id);e.dataTransfer.effectAllowed='move';e.currentTarget.classList.add('dragging')}
+function onRowDragEnd(e){dragId=null;dragSiblingArr=null;document.querySelectorAll('.outline-row').forEach(r=>r.classList.remove('dragging','drag-over'))}
+function onRowDragOver(e,id){if(!dragSiblingArr)return;const t=findParentOf(id);if(t!==dragSiblingArr)return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';document.querySelectorAll('.outline-row').forEach(r=>r.classList.remove('drag-over'));e.currentTarget.classList.add('drag-over')}
+function onRowDrop(e,id){if(!dragSiblingArr||!dragId||dragId===id)return;const t=findParentOf(id);if(t!==dragSiblingArr)return;e.preventDefault();e.stopPropagation();const fromIdx=dragSiblingArr.findIndex(x=>x.id===dragId);const toIdx=dragSiblingArr.findIndex(x=>x.id===id);if(fromIdx<0||toIdx<0)return;const moved=dragSiblingArr.splice(fromIdx,1)[0];dragSiblingArr.splice(toIdx,0,moved);render()}
+
+// === Render orchestrator ===
+function render(){renderOutline();renderInspector();renderBlueprint();updatePreview()}
+function countAll(arr){let c=0;for(const e of arr){c++;if(e.children)c+=countAll(e.children)}return c}
+
+// === Outline (tree of elements) ===
+function renderOutline(){
     const list=document.getElementById('elementList');
-    document.getElementById('elCount').textContent=elements.length+' element'+(elements.length!==1?'s':'');
-    if(!elements.length){list.innerHTML='<div class="empty-state"><span class="material-icons-round">add_circle_outline</span><p>No elements yet. Add one above.</p></div>';updatePreview();return}
-    list.innerHTML=elements.map((el,i)=>{
-        const badge=`<span class="badge ${el.type}">${el.type}</span>`;
-        let summary='';
-        if(el.type==='text')summary=el.text||'Empty';
-        else if(el.type==='button')summary=el.text||'Button';
-        else if(el.type==='spacer')summary=(el.height||16)+'dp';
-        else if(el.type==='hspacer')summary=(el.width||16)+'dp wide';
-        else if(el.type==='divider')summary='Line';
-        else if(el.type==='card')summary=(el.children?.length||0)+' children'+(el.actionName?' (clickable)':'');
-        else if(el.type==='row')summary=(el.children?.length||0)+' items';
-        else if(el.type==='icon')summary=el.text||'icon';
-        let editor=buildEditor(el,i);
-        return `<div class="el-card" draggable="true" ondragstart="onDragStart(event,${i})" ondragend="onDragEnd()" ondragover="onDragOver(event,${i})" ondrop="onDrop(event,${i})">
-            <div class="el-handle"><span class="material-icons-round">drag_indicator</span></div>
-            <div class="el-body">
-                <div class="el-top" role="button" tabindex="0" onclick="toggleExpand(${i})" style="cursor:pointer">${badge}<span class="el-summary">${esc(summary)}</span></div>
-                <div class="el-editor">${editor}</div>
-            </div>
-            <div class="el-actions"><button class="del" onclick="event.stopPropagation();removeElement(${i})" title="Delete"><span class="material-icons-round">close</span></button></div>
-        </div>`}).join('');
-    if(expandedIdx>=0&&expandedIdx<elements.length){document.querySelectorAll('.el-card')[expandedIdx]?.classList.add('expanded')}
-    if(expandedChildId){const ce=document.getElementById(expandedChildId);if(ce)ce.classList.add('child-expanded')}
-    if(expandedGcId){const ge=document.getElementById(expandedGcId);if(ge)ge.classList.add('child-expanded')}
-    updatePreview()}
+    document.getElementById('elCount').textContent=countAll(elements);
+    if(!elements.length){list.innerHTML='<div class="outline-empty"><span class="material-icons-round">add_circle_outline</span><p>No elements yet</p></div>';return}
+    list.innerHTML=elements.map(el=>outlineRowHtml(el,0)).join('');
+}
+function outlineRowHtml(el,depth){
+    const hasChildren=el.children&&el.children.length;
+    const selected=el.id===selectedId;
+    const summary=summaryOf(el);
+    let h=`<div class="outline-row${selected?' selected':''}" data-id="${el.id}" style="padding-left:${8+depth*14}px" onclick="event.stopPropagation();setSelected('${el.id}')" draggable="true" ondragstart="onRowDragStart(event,'${el.id}')" ondragend="onRowDragEnd(event)" ondragover="onRowDragOver(event,'${el.id}')" ondrop="onRowDrop(event,'${el.id}')">`;
+    h+=`<span class="outline-disclosure">${hasChildren?'▾':''}</span>`;
+    h+=`<span class="badge ${el.type}">${el.type}</span>`;
+    h+=`<span class="outline-summary">${esc(summary)}</span>`;
+    h+=`<button class="outline-del" onclick="event.stopPropagation();removeById('${el.id}')" title="Delete"><span class="material-icons-round">close</span></button>`;
+    h+=`</div>`;
+    if(hasChildren)h+=el.children.map(c=>outlineRowHtml(c,depth+1)).join('');
+    return h;
+}
+function summaryOf(el){
+    if(el.type==='text')return el.text||'Empty';
+    if(el.type==='button')return el.text||'Button';
+    if(el.type==='spacer')return (el.height||16)+'dp';
+    if(el.type==='hspacer')return (el.width||16)+'dp wide';
+    if(el.type==='divider')return 'Line';
+    if(el.type==='card')return (el.children?.length||0)+' items'+(el.actionName?' • clickable':'');
+    if(el.type==='row')return (el.children?.length||0)+' items';
+    if(el.type==='icon')return el.text||'icon';
+    return el.type;
+}
 
-function buildEditor(el,i){
-    if(el.type==='text')return `
-        <div class="field"><label>Text</label><input type="text" value="${esc(el.text||'')}" oninput="onFieldChange(${i},'text',this.value)"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${el.fontSize||16}" oninput="onFieldChange(${i},'fontSize',this.value)"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${el.color||'#000000'}" oninput="onFieldChange(${i},'color',this.value)"><code>${(el.color||'#000000').toUpperCase()}</code></div></div></div>
-        <div class="fr"><div class="field"><label>Pad H</label><input type="number" min="0" max="50" value="${el.paddingH||0}" oninput="onFieldChange(${i},'paddingH',this.value)"></div>
-        <div class="field"><label>Pad V</label><input type="number" min="0" max="50" value="${el.paddingV||0}" oninput="onFieldChange(${i},'paddingV',this.value)"></div></div>`;
-    if(el.type==='button')return `
-        <div class="field"><label>Label</label><input type="text" value="${esc(el.text||'')}" oninput="onFieldChange(${i},'text',this.value)"></div>
-        <div class="field"><label>Action Name</label><input type="text" value="${esc(el.actionName||'')}" oninput="onFieldChange(${i},'actionName',this.value)" placeholder="e.g. open_settings"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${el.fontSize||16}" oninput="onFieldChange(${i},'fontSize',this.value)"></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${el.cornerRadius||24}" oninput="onFieldChange(${i},'cornerRadius',this.value)"></div></div>
-        <div class="fr"><div class="field"><label>BG</label><div class="cf"><input type="color" value="${el.color||'#6200EA'}" oninput="onFieldChange(${i},'color',this.value)"><code>${(el.color||'#6200EA').toUpperCase()}</code></div></div>
-        <div class="field"><label>Text</label><div class="cf"><input type="color" value="${el.textColor||'#FFFFFF'}" oninput="onFieldChange(${i},'textColor',this.value)"><code>${(el.textColor||'#FFFFFF').toUpperCase()}</code></div></div>
-        <div class="field"><label>Border</label><div class="cf"><input type="color" value="${el.borderColor||'#000000'}" oninput="onFieldChange(${i},'borderColor',this.value)"><code>${(el.borderColor||'').toUpperCase()||'none'}</code></div></div></div>
-        <div class="fr"><div class="field"><label>Border W</label><input type="number" min="0" max="10" value="${el.borderWidth||0}" oninput="onFieldChange(${i},'borderWidth',this.value)"></div></div>`;
-    if(el.type==='spacer')return `<div class="field"><label>Height (dp)</label><input type="number" min="1" max="200" value="${el.height||16}" oninput="onFieldChange(${i},'height',this.value)"></div>`;
-    if(el.type==='divider')return `<div class="fr"><div class="field"><label>Height</label><input type="number" min="1" max="10" value="${el.height||1}" oninput="onFieldChange(${i},'height',this.value)"></div><div class="field"><label>Color</label><div class="cf"><input type="color" value="${el.color||'#CCCCCC'}" oninput="onFieldChange(${i},'color',this.value)"><code>${(el.color||'#CCCCCC').toUpperCase()}</code></div></div></div>`;
-    if(el.type==='card')return `
-        <div class="fr"><div class="field"><label>BG Color</label><div class="cf"><input type="color" value="${el.color||'#FFFFFF'}" oninput="onFieldChange(${i},'color',this.value)"><code>${(el.color||'#FFFFFF').toUpperCase()}</code></div></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${el.cornerRadius||16}" oninput="onFieldChange(${i},'cornerRadius',this.value)"></div></div>
-        <div class="fr"><div class="field"><label>Border</label><div class="cf"><input type="color" value="${el.borderColor||'#CCCCCC'}" oninput="onFieldChange(${i},'borderColor',this.value)"><code>${(el.borderColor||'').toUpperCase()||'none'}</code></div></div>
-        <div class="field"><label>Border W</label><input type="number" min="0" max="10" value="${el.borderWidth||0}" oninput="onFieldChange(${i},'borderWidth',this.value)"></div></div>
-        <div class="field"><label>Action (optional)</label><input type="text" value="${esc(el.actionName||'')}" oninput="onFieldChange(${i},'actionName',this.value)" placeholder="Makes card clickable"></div>
-        ${childrenEditor(el,i,'text')}`;
-    if(el.type==='row')return childrenEditor(el,i,'button');
-    if(el.type==='icon')return `
-        <div class="field"><label>Icon Name</label><input type="text" value="${esc(el.text||'')}" oninput="onFieldChange(${i},'text',this.value)" placeholder="content_copy, more_vert"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="12" max="48" value="${el.fontSize||24}" oninput="onFieldChange(${i},'fontSize',this.value)"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${el.color||'#333333'}" oninput="onFieldChange(${i},'color',this.value)"><code>${(el.color||'#333333').toUpperCase()}</code></div></div></div>
-        <div class="field"><label>Action</label><input type="text" value="${esc(el.actionName||'')}" oninput="onFieldChange(${i},'actionName',this.value)"></div>`;
-    return ''}
-
-function childrenEditor(el,i,defaultChild){
-    const children=el.children||[];
-    let html='<div class="children-area" onclick="event.stopPropagation()"><div class="child-label"><span>Children ('+children.length+')</span><div style="display:flex;gap:4px">';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'text\')">Text</button>';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'button\')">Button</button>';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'spacer\')">Spacer</button>';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'hspacer\')">H Spacer</button>';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'divider\')">Divider</button>';
-    html+='<button class="btn btn-o btn-s" onclick="event.stopPropagation();addChild('+i+',\'card\')">Card</button>';
-    html+='</div></div>';
-    children.forEach((ch,ci)=>{
-        const summary=ch.text||ch.type;
-        html+=`<div class="child-item" id="child-${i}-${ci}" style="display:flex;align-items:stretch" draggable="true" ondragstart="onChildDragStart(event,${i},${ci})" ondragend="onChildDragEnd(event)" ondragover="onChildDragOver(event,${i},${ci})" ondrop="onChildDrop(event,${i},${ci})">`;
-        html+=`<div style="flex:1;min-width:0">`;
-        html+=`<div class="child-hdr" role="button" tabindex="0" onclick="toggleChildExpand(${i},${ci})"><span class="badge ${ch.type}">${ch.type}</span><span class="child-summary">${esc(summary)}</span></div>`;
-        html+=`<div class="child-editor">${buildChildEditor(ch,i,ci)}</div>`;
-        html+=`</div>`;
-        html+=`<button class="child-del-btn" onclick="event.stopPropagation();removeChild(${i},${ci})" title="Remove" style="align-self:flex-start;margin:6px 4px 0 0"><span class="material-icons-round" style="font-size:16px">close</span></button>`;
-        html+=`</div>`});
-    html+='</div>';return html}
-
-function buildChildEditor(ch,i,ci){
-    let html='';
-    if(ch.type==='text'){
-        html+=`<div class="field"><label>Text</label><input type="text" value="${esc(ch.text||'')}" oninput="onChildField(${i},${ci},'text',this.value)"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${ch.fontSize||14}" oninput="onChildField(${i},${ci},'fontSize',this.value)"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${ch.color||'#000000'}" oninput="onChildField(${i},${ci},'color',this.value)"><code>${(ch.color||'#000000').toUpperCase()}</code></div></div></div>`;
-    } else if(ch.type==='button'){
-        html+=`<div class="field"><label>Label</label><input type="text" value="${esc(ch.text||'')}" oninput="onChildField(${i},${ci},'text',this.value)"></div>
-        <div class="field"><label>Action</label><input type="text" value="${esc(ch.actionName||'')}" oninput="onChildField(${i},${ci},'actionName',this.value)" placeholder="e.g. navigate:detail"></div>
-        <div class="fr"><div class="field"><label>Size</label><input type="number" min="8" max="72" value="${ch.fontSize||14}" oninput="onChildField(${i},${ci},'fontSize',this.value)"></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${ch.cornerRadius||20}" oninput="onChildField(${i},${ci},'cornerRadius',this.value)"></div></div>
-        <div class="fr"><div class="field"><label>BG</label><div class="cf"><input type="color" value="${ch.color||'#6200EA'}" oninput="onChildField(${i},${ci},'color',this.value)"><code>${(ch.color||'#6200EA').toUpperCase()}</code></div></div>
-        <div class="field"><label>Text</label><div class="cf"><input type="color" value="${ch.textColor||'#FFFFFF'}" oninput="onChildField(${i},${ci},'textColor',this.value)"><code>${(ch.textColor||'#FFFFFF').toUpperCase()}</code></div></div></div>`;
-    } else if(ch.type==='spacer'){
-        html+=`<div class="field"><label>Height (dp)</label><input type="number" min="1" max="200" value="${ch.height||16}" oninput="onChildField(${i},${ci},'height',this.value)"></div>`;
-    } else if(ch.type==='hspacer'){
-        html+=`<div class="field"><label>Width (dp)</label><input type="number" min="1" max="200" value="${ch.width||16}" oninput="onChildField(${i},${ci},'width',this.value)"></div>`;
-    } else if(ch.type==='divider'){
-        html+=`<div class="fr"><div class="field"><label>Height</label><input type="number" min="1" max="10" value="${ch.height||1}" oninput="onChildField(${i},${ci},'height',this.value)"></div>
-        <div class="field"><label>Color</label><div class="cf"><input type="color" value="${ch.color||'#CCCCCC'}" oninput="onChildField(${i},${ci},'color',this.value)"><code>${(ch.color||'#CCCCCC').toUpperCase()}</code></div></div></div>`;
-    } else if(ch.type==='card'){
-        html+=`<div class="fr"><div class="field"><label>BG</label><div class="cf"><input type="color" value="${ch.color||'#FFFFFF'}" oninput="onChildField(${i},${ci},'color',this.value)"><code>${(ch.color||'#FFFFFF').toUpperCase()}</code></div></div>
-        <div class="field"><label>Radius</label><input type="number" min="0" max="50" value="${ch.cornerRadius||0}" oninput="onChildField(${i},${ci},'cornerRadius',this.value)"></div></div>
-        <div class="fr"><div class="field"><label>Pad H</label><input type="number" min="0" max="50" value="${ch.paddingH||0}" oninput="onChildField(${i},${ci},'paddingH',this.value)"></div>
-        <div class="field"><label>Pad V</label><input type="number" min="0" max="50" value="${ch.paddingV||0}" oninput="onChildField(${i},${ci},'paddingV',this.value)"></div></div>`;
-        if(ch.children&&ch.children.length){
-            html+=`<div style="margin-top:8px;padding:8px;background:var(--surface);border:1px dashed var(--outline);border-radius:6px" onclick="event.stopPropagation()">`;
-            html+=`<div style="font-size:10px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Nested (${ch.children.length})</div>`;
-            ch.children.forEach((gc,gi)=>{
-                const gcSummary=gc.text||gc.type+' '+(gc.height?gc.height+'dp':'');
-                html+=`<div class="child-item" id="gc-${i}-${ci}-${gi}" style="display:flex;align-items:stretch" draggable="true" ondragstart="onGcDragStart(event,${i},${ci},${gi})" ondragend="onChildDragEnd(event)" ondragover="onGcDragOver(event,${i},${ci},${gi})" ondrop="onGcDrop(event,${i},${ci},${gi})">`;
-                html+=`<div style="flex:1;min-width:0">`;
-                html+=`<div class="child-hdr" role="button" tabindex="0" onclick="event.stopPropagation();toggleGcExpand(${i},${ci},${gi})"><span class="badge ${gc.type}">${gc.type}</span><span class="child-summary">${esc(gcSummary)}</span></div>`;
-                html+=`<div class="child-editor" onclick="event.stopPropagation()">${buildGcEditor(gc,i,ci,gi)}</div>`;
-                html+=`</div>`;
-                html+=`<button class="child-del-btn" onclick="event.stopPropagation();removeGrandchild(${i},${ci},${gi})" title="Remove" style="align-self:flex-start;margin:6px 4px 0 0"><span class="material-icons-round" style="font-size:16px">close</span></button>`;
-                html+=`</div>`;
-            });
-            html+=`</div>`;
-        }
+// === Inspector ===
+function elementTitle(t){return ({text:'Text',button:'Button',spacer:'Spacer',hspacer:'Horizontal Spacer',divider:'Divider',card:'Card',row:'Row',icon:'Icon'})[t]||t}
+function renderInspector(){
+    const body=document.getElementById('inspectorBody');
+    const title=document.getElementById('inspectorTitle');
+    if(!selectedId){title.textContent='Canvas';body.innerHTML=canvasInspectorHtml();return}
+    const r=findById(selectedId);
+    if(!r){title.textContent='Canvas';body.innerHTML=canvasInspectorHtml();return}
+    title.textContent=elementTitle(r.el.type);
+    body.innerHTML=buildInspector(r.el);
+}
+function canvasInspectorHtml(){
+    const s=screens[activeScreen];
+    const safe=(s.bg||'#FFFFFF').toUpperCase();
+    return inspGroup('Document',
+        inspRowStack('Background',`<div class="mac-color-well"><input type="color" value="${safe}" oninput="setBackground(this.value)"><code>${safe}</code></div>`)+
+        inspRow('Scrollable',`<label class="mac-toggle"><input type="checkbox" ${s.scrollable?'checked':''} onchange="setScrollable(this.checked)"><span class="mac-toggle-slider"></span></label>`)
+    )+
+    '<div class="inspector-empty" style="padding:12px 0;text-align:left"><p>Select an element in the outline to edit its properties. Drag rows to reorder within the same parent.</p></div>';
+}
+function buildInspector(el){
+    const id=el.id;let o='';
+    if(el.type==='text'){
+        o+=inspGroup('Content',
+            inspRowStack('Text',macInput(id,'text',el.text||'',''))+
+            inspRow('Size',macStepper(id,'fontSize',el.fontSize||16,8,72))+
+            inspRowStack('Color',macColorWell(id,'color',el.color||'#000000'))
+        );
+        o+=inspGroup('Padding',
+            inspRow('Horizontal',macStepper(id,'paddingH',el.paddingH||0,0,50))+
+            inspRow('Vertical',macStepper(id,'paddingV',el.paddingV||0,0,50))
+        );
+    } else if(el.type==='button'){
+        o+=inspGroup('Content',
+            inspRowStack('Label',macInput(id,'text',el.text||'',''))+
+            inspRowStack('Action',macInput(id,'actionName',el.actionName||'','e.g. navigate:detail'))
+        );
+        o+=inspGroup('Appearance',
+            inspRow('Size',macStepper(id,'fontSize',el.fontSize||16,8,72))+
+            inspRow('Radius',macStepper(id,'cornerRadius',el.cornerRadius!=null?el.cornerRadius:20,0,50))+
+            inspRowStack('Background',macColorWell(id,'color',el.color||'#007AFF'))+
+            inspRowStack('Text Color',macColorWell(id,'textColor',el.textColor||'#FFFFFF'))
+        );
+        o+=inspGroup('Border',
+            inspRowStack('Color',macColorWell(id,'borderColor',el.borderColor||'#000000'))+
+            inspRow('Width',macStepper(id,'borderWidth',el.borderWidth||0,0,10))
+        );
+    } else if(el.type==='spacer'){
+        o+=inspGroup('Size',inspRow('Height (dp)',macStepper(id,'height',el.height||16,1,200)));
+    } else if(el.type==='hspacer'){
+        o+=inspGroup('Size',inspRow('Width (dp)',macStepper(id,'width',el.width||16,1,200)));
+    } else if(el.type==='divider'){
+        o+=inspGroup('Divider',
+            inspRow('Height',macStepper(id,'height',el.height||1,1,10))+
+            inspRowStack('Color',macColorWell(id,'color',el.color||'#CCCCCC'))
+        );
+    } else if(el.type==='card'){
+        o+=inspGroup('Appearance',
+            inspRowStack('Background',macColorWell(id,'color',el.color||'#FFFFFF'))+
+            inspRow('Radius',macStepper(id,'cornerRadius',el.cornerRadius!=null?el.cornerRadius:14,0,50))
+        );
+        o+=inspGroup('Border',
+            inspRowStack('Color',macColorWell(id,'borderColor',el.borderColor||''))+
+            inspRow('Width',macStepper(id,'borderWidth',el.borderWidth||0,0,10))
+        );
+        o+=inspGroup('Padding',
+            inspRow('Horizontal',macStepper(id,'paddingH',el.paddingH!=null?el.paddingH:16,0,50))+
+            inspRow('Vertical',macStepper(id,'paddingV',el.paddingV!=null?el.paddingV:14,0,50))
+        );
+        o+=inspGroup('Behavior',
+            inspRowStack('Align',macSegmented(id,'align',el.align||'center',[['start','Leading'],['center','Center'],['end','Trailing']]))+
+            inspRowStack('Action',macInput(id,'actionName',el.actionName||'','Makes card clickable'))
+        );
+        o+=childrenSection(el,['text','button','spacer','hspacer','divider','card']);
+    } else if(el.type==='row'){
+        o+=inspGroup('Layout',
+            inspRowStack('Align',macSegmented(id,'align',el.align||'center',[['start','Leading'],['center','Center'],['end','Trailing']]))
+        );
+        o+=childrenSection(el,['text','button','spacer','hspacer','divider']);
+    } else if(el.type==='icon'){
+        o+=inspGroup('Icon',
+            inspRowStack('Name',macInput(id,'text',el.text||'','content_copy, more_vert'))+
+            inspRow('Size',macStepper(id,'fontSize',el.fontSize||24,12,48))+
+            inspRowStack('Color',macColorWell(id,'color',el.color||'#333333'))+
+            inspRowStack('Action',macInput(id,'actionName',el.actionName||'',''))
+        );
     }
-    return html||'<div style="font-size:11px;color:#999">No editable properties</div>'}
+    return o||'<div class="inspector-empty" style="padding:14px 0"><p>No editable properties</p></div>';
+}
+function childrenSection(el,types){
+    const id=el.id;
+    const count=el.children?.length||0;
+    const icons={text:'title',button:'smart_button',spacer:'space_bar',hspacer:'swap_horiz',divider:'horizontal_rule',card:'crop_square'};
+    return `<div class="insp-group"><div class="insp-group-title">Children (${count})</div><div class="insp-children-add">${types.map(t=>`<button onclick="addChildById('${id}','${t}')"><span class="material-icons-round">${icons[t]||'add'}</span>${t}</button>`).join('')}</div><div style="font-size:var(--fs-caption2);color:var(--ts);padding:6px 2px 0">Children appear in the outline. Click one to edit it.</div></div>`;
+}
 
-function toggleChildExpand(parentIdx,childIdx){
-    const id='child-'+parentIdx+'-'+childIdx;
-    const el=document.getElementById(id);
-    if(!el)return;
-    const wasExpanded=el.classList.contains('child-expanded');
-    document.querySelectorAll('.child-item').forEach(c=>c.classList.remove('child-expanded'));
-    expandedGcId=null;
-    if(!wasExpanded){el.classList.add('child-expanded');expandedChildId=id}else{expandedChildId=null}}
+// === Inspector layout helpers ===
+function inspGroup(title,body){return `<div class="insp-group"><div class="insp-group-title">${title}</div>${body}</div>`}
+function inspRow(label,control){return `<div class="insp-row"><label>${label}</label><div>${control}</div></div>`}
+function inspRowStack(label,control){return `<div class="insp-row insp-row-stack"><label>${label}</label>${control}</div>`}
+
+// === macOS form controls (id-bound) ===
+function macInput(id,field,value,placeholder){return `<input class="mac-input" type="text" value="${esc(value)}" placeholder="${esc(placeholder||'')}" oninput="setField('${id}','${field}',this.value)">`}
+function macStepper(id,field,value,min,max){return `<div class="mac-stepper"><input type="number" min="${min}" max="${max}" value="${value}" oninput="setField('${id}','${field}',this.value,true)"><div class="mac-stepper-btns"><button class="mac-stepper-btn" onclick="stepperBy('${id}','${field}',1,${min},${max})">▲</button><button class="mac-stepper-btn" onclick="stepperBy('${id}','${field}',-1,${min},${max})">▼</button></div></div>`}
+function macSegmented(id,field,value,options){return `<div class="mac-segmented">${options.map(([v,label])=>`<button class="mac-segmented-opt${value===v?' active':''}" onclick="setFieldChoice('${id}','${field}','${v}')">${label}</button>`).join('')}</div>`}
+function macColorWell(id,field,value){const safe=(value||'#000000').toUpperCase();return `<div class="mac-color-well"><input type="color" value="${safe}" oninput="setField('${id}','${field}',this.value)"><code>${safe}</code></div>`}
 
 
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
 
-function updatePreview(){
-    document.getElementById('bgColorCode').textContent=document.getElementById('bgColor').value.toUpperCase();
-    sendToPreview()}
+function updatePreview(){sendToPreview()}
 function sendToPreview(){
-    const iframe=document.getElementById('composePreview');
-    if(iframe&&iframe.contentWindow){
-        try{iframe.contentWindow.postMessage(JSON.stringify(getConfig()),'*')}catch(e){}
-    }}
+    const lightCfg=getConfig();
+    const lightMsg=JSON.stringify(lightCfg);
+    const darkMsg=JSON.stringify(toDarkConfig(lightCfg));
+    const f1=document.getElementById('composePreview');
+    if(f1&&f1.contentWindow){try{f1.contentWindow.postMessage(lightMsg,'*')}catch(e){}}
+    const f2=document.getElementById('darkPreview');
+    if(f2&&f2.contentWindow){try{f2.contentWindow.postMessage(darkMsg,'*')}catch(e){}}
+}
 function onPreviewLoad(){
     setTimeout(sendToPreview,500);
     setTimeout(sendToPreview,1500);
@@ -529,7 +1247,7 @@ function onPreviewLoad(){
 
 
 
-function getConfig(){const s=screens[activeScreen];const cfg={backgroundColor:document.getElementById('bgColor').value.toUpperCase()};if(s.scrollable)cfg.scrollable=true;if(s.padding!=null)cfg.padding=s.padding;cfg.elements=elements.map(el=>cleanEl(el));return cfg}
+function getConfig(){const s=screens[activeScreen];const cfg={backgroundColor:(s.bg||'#FFFFFF').toUpperCase()};if(s.scrollable)cfg.scrollable=true;if(s.padding!=null)cfg.padding=s.padding;cfg.elements=elements.map(el=>cleanEl(el));return cfg}
 function cleanEl(el){
     const o={type:el.type,id:el.id};
     if(el.align)o.align=el.align;
@@ -607,7 +1325,7 @@ async function pollActionStatus(token){
     stopDeployTimer();
 }
 function toggleToken(){const i=document.getElementById('ghToken'),ic=document.getElementById('tokenEye');if(i.type==='password'){i.type='text';ic.textContent='visibility_off'}else{i.type='password';ic.textContent='visibility'}}
-let toastTimer;function showToast(msg,icon,err){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;document.getElementById('toastIcon').textContent=icon||'check_circle';t.style.background=err?'#b71c1c':'#323232';clearTimeout(toastTimer);t.classList.add('show');toastTimer=setTimeout(()=>t.classList.remove('show'),3000)}
+let toastTimer;function showToast(msg,icon,err){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;document.getElementById('toastIcon').textContent=icon||'check_circle';t.classList.toggle('err',!!err);clearTimeout(toastTimer);t.classList.add('show');toastTimer=setTimeout(()=>t.classList.remove('show'),3000)}
 init();
 </script>
 </body>
