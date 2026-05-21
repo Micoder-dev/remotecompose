@@ -1706,7 +1706,38 @@ function cleanEl(el){
     return o}
 
 async function copyJson(){const j=JSON.stringify(getConfig(),null,2);try{await navigator.clipboard.writeText(j)}catch{const t=document.createElement('textarea');t.value=j;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)}showToast('JSON copied','content_copy')}
+// Localhost + dev_server.py = no GitHub token needed; just runs the JVM converter on disk.
+function isLocalHost(){const h=location.hostname;return h==='localhost'||h==='127.0.0.1'||h==='0.0.0.0'||h===''}
+
+async function deployLocal(){
+    setDeploy('deploying');
+    try{
+        const r=await fetch('/deploy',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({screen:activeScreen,config:getConfig()})
+        });
+        const data=await r.json().catch(()=>({ok:false,error:'Non-JSON response — is dev_server.py running?'}));
+        if(r.ok&&data.ok){
+            setDeploy('action_done');
+            showToast('Saved + rebuilt '+(data.file||'config.rc'),'cloud_done');
+        }else if(r.status===501||r.status===404||r.status===405){
+            setDeploy('err');
+            showToast('Local /deploy not available — switch to: python3 dev_server.py','error',true);
+        }else{
+            setDeploy('err');
+            showToast('Local deploy failed: '+(data.error||r.status),'error',true);
+        }
+    }catch(e){
+        setDeploy('err');
+        showToast('Local deploy failed: '+e.message+' (is dev_server.py running?)','error',true);
+    }
+}
+
 async function deployConfig(){
+    // Localhost → run the JVM converter via dev_server.py /deploy (no token, no GitHub round-trip)
+    if(isLocalHost())return deployLocal();
+    // Hosted (GitHub Pages) → push via GitHub API
     const token=document.getElementById('ghToken').value.trim();
     if(!token){showToast('Enter a GitHub token first','warning',true);document.getElementById('ghToken').focus();return}
     localStorage.setItem('gh_token',token);setDeploy('deploying');
