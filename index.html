@@ -192,6 +192,15 @@
             background:#fff;
         }
         .phone-screen iframe{width:100%;height:100%;border:none;background:#fff;display:block}
+
+        /* Preview hit-test overlay (DevTools-style inspect: hover preview → outline scrolls + highlights) */
+        .preview-overlay{position:absolute;inset:0;pointer-events:none;z-index:4}
+        .preview-hit{position:absolute;pointer-events:auto;box-sizing:border-box;cursor:pointer;transition:background 80ms,outline 80ms;outline:0 solid transparent;outline-offset:-1px}
+        .preview-hit:hover{background:rgba(0,122,255,.12);outline:1.5px solid #007AFF}
+        .preview-hit.selected{outline:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent)}
+        /* Outline row highlight when its element is hovered in the preview */
+        .outline-row.preview-hover{background:color-mix(in srgb,var(--primary) 20%,transparent)}
+        .outline-row.preview-hover.selected{background:var(--primary)}
         .phone-camera{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
         .phone-camera.notch-dot{top:8px;width:8px;height:8px;background:#0a0a0a;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.04)}
         .phone-camera.notch-island{top:10px;width:114px;height:32px;background:#000;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
@@ -546,6 +555,7 @@
                                     <div class="phone-screen">
                                         <div class="phone-camera notch-island"></div>
                                         <iframe id="composePreview" src="preview/index.html" onload="onPreviewLoad()"></iframe>
+                                        <div class="preview-overlay" aria-hidden="true"></div>
                                     </div>
                                 </div>
                             </div>
@@ -560,6 +570,7 @@
                                     <div class="phone-screen">
                                         <div class="phone-camera notch-island"></div>
                                         <iframe id="darkPreview" src="preview/index.html" onload="onDarkLoad()"></iframe>
+                                        <div class="preview-overlay" aria-hidden="true"></div>
                                     </div>
                                 </div>
                             </div>
@@ -779,7 +790,7 @@ function setDevice(key){
     currentDevice=key;
     localStorage.setItem('device',key);
     if(devicePopoverOpen)renderDevicePopover();
-    requestAnimationFrame(()=>applyZoom());
+    requestAnimationFrame(()=>{applyZoom();renderPreviewOverlay()});
 }
 
 // === View mode (Light / Both / Dark) ===
@@ -1313,8 +1324,102 @@ function onRowDrop(e,id){
 }
 
 // === Render orchestrator ===
-function render(){renderOutline();renderInspector();renderBlueprint();updatePreview()}
+function render(){renderOutline();renderInspector();renderBlueprint();renderPreviewOverlay();updatePreview()}
 function countAll(arr){let c=0;for(const e of arr){c++;if(e.children)c+=countAll(e.children)}return c}
+
+// === Preview hit-test overlay (devtools-style hover linkage) ===
+// Approximates Compose layout in JS so we can position invisible hit-boxes over each element.
+// Hovering a hit → outline row scrolls into view + gets a highlight. Clicking selects.
+function measureElement(el,availW){
+    const t=el.type;
+    if(t==='spacer')return el.height||16;
+    if(t==='hspacer')return 0;
+    if(t==='divider')return el.height||1;
+    if(t==='text'){
+        const fs=el.fontSize||16;
+        const padH=el.paddingH||0;
+        const padV=el.paddingV||0;
+        const innerW=Math.max(8,availW-padH*2);
+        const charsPerLine=Math.max(1,Math.floor(innerW/(fs*0.55)));
+        const lines=Math.max(1,Math.ceil((el.text||'').length/charsPerLine));
+        return lines*fs*1.2+padV*2+8;  // +8 matches Compose Text's intrinsic padding(bottom=8)
+    }
+    if(t==='button'){
+        const fs=el.fontSize||16;
+        const padV=el.paddingV!=null?el.paddingV:14;
+        return padV*2+fs*1.2;
+    }
+    if(t==='card'){
+        const padH=el.paddingH!=null?el.paddingH:16;
+        const padV=el.paddingV!=null?el.paddingV:16;
+        const innerW=Math.max(8,availW-padH*2);
+        let sum=0;
+        if(el.children)for(const c of el.children)sum+=measureElement(c,innerW);
+        return sum+padV*2;
+    }
+    if(t==='row'){
+        let mx=0;
+        if(el.children)for(const c of el.children)mx=Math.max(mx,measureElement(c,availW));
+        return mx+8;  // padding(vertical=4)
+    }
+    if(t==='icon')return el.fontSize||24;
+    return 0;
+}
+function layoutTree(arr,top,left,width){
+    // Returns flat list of rects {id, top, left, width, height} for arr and all nested children
+    const out=[];
+    let y=top;
+    for(const el of arr){
+        const h=measureElement(el,width);
+        out.push({id:el.id,top:y,left,width,height:h});
+        if(el.type==='card'&&el.children&&el.children.length){
+            const padH=el.paddingH!=null?el.paddingH:16;
+            const padV=el.paddingV!=null?el.paddingV:16;
+            const innerW=Math.max(8,width-padH*2);
+            out.push(...layoutTree(el.children,y+padV,left+padH,innerW));
+        }else if(el.type==='row'&&el.children&&el.children.length){
+            // SpaceEvenly horizontally — approximate as equal slots
+            const slotW=width/el.children.length;
+            const rowTop=y+4;
+            for(let i=0;i<el.children.length;i++){
+                const ch=el.children[i];
+                const ch_h=measureElement(ch,slotW);
+                out.push({id:ch.id,top:rowTop,left:left+i*slotW,width:slotW,height:ch_h});
+            }
+        }
+        y+=h;
+    }
+    return out;
+}
+function renderPreviewOverlay(){
+    const overlays=document.querySelectorAll('.preview-overlay');if(!overlays.length)return;
+    const s=screens[activeScreen];if(!s)return;
+    const d=devices[currentDevice];if(!d)return;
+    const padding=s.padding!=null?s.padding:24;
+    const innerW=d.w-padding*2;
+    const rects=layoutTree(elements,padding,padding,innerW);
+    // For non-scrollable, Compose arranges items vertically Center; we approximate by leaving padding offset (top-aligned).
+    // For scrollable: items start at top with padding — matches our calc.
+    let html='';
+    for(const r of rects){
+        const sel=r.id===selectedId?' selected':'';
+        html+=`<div class="preview-hit${sel}" data-id="${r.id}" style="top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px" onmouseenter="onPreviewHover('${r.id}')" onmouseleave="onPreviewLeave('${r.id}')" onclick="event.stopPropagation();setSelected('${r.id}')" title="${r.id}"></div>`;
+    }
+    overlays.forEach(o=>{o.innerHTML=html});
+}
+function onPreviewHover(id){
+    document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
+    document.querySelectorAll(`.preview-hit[data-id="${id}"]`).forEach(h=>h.classList.add('hover-mirror'));
+    const row=document.querySelector(`.outline-row[data-id="${id}"]`);
+    if(row){
+        row.classList.add('preview-hover');
+        row.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+}
+function onPreviewLeave(id){
+    document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
+    document.querySelectorAll('.preview-hit.hover-mirror').forEach(h=>h.classList.remove('hover-mirror'));
+}
 
 // === Outline (tree of elements) ===
 function renderOutline(){
