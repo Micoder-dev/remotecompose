@@ -466,6 +466,8 @@
                     <input type="password" id="ghToken" placeholder="GitHub Token">
                     <button class="iconbtn iconbtn-sm" onclick="toggleToken()" title="Show/hide"><span class="material-icons-round" id="tokenEye">visibility</span></button>
                 </div>
+                <button class="iconbtn" onclick="importProject()" title="Import project (.json)"><span class="material-icons-round">file_upload</span></button>
+                <button class="iconbtn" onclick="exportProject()" title="Export project (.json)"><span class="material-icons-round">file_download</span></button>
                 <button class="btn btn-g btn-s" onclick="resetToDefaults()"><span class="material-icons-round">restart_alt</span>Reset</button>
                 <button class="btn btn-o btn-s" onclick="copyJson()"><span class="material-icons-round">content_copy</span>Copy</button>
                 <button class="btn btn-p btn-s" onclick="deployConfig()"><span class="material-icons-round">cloud_upload</span>Deploy</button>
@@ -656,10 +658,100 @@ const defaultsDetail=[
     {type:'spacer',height:16},
     {type:'text',text:'No app update required. Edit anywhere, see it everywhere.',color:'#79747E',fontSize:12}
 ];
-function init(){const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;applyStoredTheme();applyStoredViewMode();applyStoredDevice();watchWorkspaceResize();updateVersionLabel();fetchScreen('home');fetchScreen('detail')}
+function init(){
+    const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;
+    applyStoredTheme();applyStoredViewMode();applyStoredDevice();watchWorkspaceResize();updateVersionLabel();
+    if(loadState()){
+        // Restore in-progress edits from localStorage; tab highlighting + active screen
+        document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.toggle('active',t.id==='tab-'+activeScreen));
+        activateScreen();
+    }else{
+        fetchScreen('home');fetchScreen('detail');
+    }
+}
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
 function cycleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==null?'light':cur==='light'?'dark':null;if(next){document.documentElement.setAttribute('data-theme',next);localStorage.setItem('theme',next)}else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('theme')}updateThemeButton()}
 function updateThemeButton(){const m=document.documentElement.getAttribute('data-theme');const icon=document.getElementById('themeIcon');const btn=document.getElementById('themeBtn');if(!icon||!btn)return;if(m==='light'){icon.textContent='light_mode';btn.title='Theme: Light (click for Dark)'}else if(m==='dark'){icon.textContent='dark_mode';btn.title='Theme: Dark (click for Auto)'}else{icon.textContent='brightness_auto';btn.title='Theme: Auto (click for Light)'}}
+
+// === Auto-save (localStorage) ===
+const STATE_KEY='rc_state_v1';
+let saveTimer=null;
+function snapshotState(){
+    const snap={v:1,activeScreen,nextId,selectedId};
+    snap.screens={};
+    for(const k of Object.keys(screens)){
+        const s=screens[k];
+        snap.screens[k]={bg:s.bg,scrollable:s.scrollable,padding:s.padding,elements:s.elements};
+    }
+    return snap;
+}
+function saveState(){
+    try{localStorage.setItem(STATE_KEY,JSON.stringify(snapshotState()))}catch(e){}
+}
+function saveStateDebounced(){clearTimeout(saveTimer);saveTimer=setTimeout(saveState,180)}
+function loadState(){
+    try{
+        const raw=localStorage.getItem(STATE_KEY);if(!raw)return false;
+        const st=JSON.parse(raw);if(!st||st.v!==1||!st.screens)return false;
+        for(const k of Object.keys(st.screens)){
+            if(!screens[k])continue;
+            const s=st.screens[k];
+            if(s.bg!=null)screens[k].bg=s.bg;
+            if(s.scrollable!=null)screens[k].scrollable=s.scrollable;
+            if(s.padding!=null)screens[k].padding=s.padding;
+            if(Array.isArray(s.elements))screens[k].elements=s.elements.map(e=>assignIds(e));
+        }
+        if(st.activeScreen&&screens[st.activeScreen])activeScreen=st.activeScreen;
+        if(typeof st.nextId==='number')nextId=Math.max(st.nextId,maxId(screens[activeScreen].elements)+1);
+        if(st.selectedId)selectedId=st.selectedId;
+        return true;
+    }catch(e){return false}
+}
+function clearSavedState(){try{localStorage.removeItem(STATE_KEY)}catch(e){}}
+
+// === Export / Import project ===
+function exportProject(){
+    const data={v:1,exportedAt:new Date().toISOString(),screens:snapshotState().screens};
+    const json=JSON.stringify(data,null,2);
+    const blob=new Blob([json],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    a.download='remote-compose-'+stamp+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Project exported','download');
+}
+function importProject(){
+    const input=document.createElement('input');
+    input.type='file';input.accept='.json,application/json';
+    input.onchange=e=>{
+        const file=e.target.files&&e.target.files[0];if(!file)return;
+        const reader=new FileReader();
+        reader.onload=ev=>{
+            try{
+                const data=JSON.parse(ev.target.result);
+                if(!data||!data.screens)throw new Error('No screens in file');
+                for(const k of Object.keys(data.screens)){
+                    if(!screens[k])continue;
+                    const s=data.screens[k];
+                    if(s.bg!=null)screens[k].bg=s.bg;
+                    if(s.scrollable!=null)screens[k].scrollable=s.scrollable;
+                    if(s.padding!=null)screens[k].padding=s.padding;
+                    if(Array.isArray(s.elements))screens[k].elements=s.elements.map(e=>assignIds(e));
+                }
+                nextId=Math.max(maxId(screens.home.elements)+1,maxId(screens.detail.elements)+1,1);
+                selectedId=null;
+                activateScreen();
+                saveState();
+                showToast('Project imported','file_upload');
+            }catch(err){showToast('Import failed: '+err.message,'error',true)}
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
 
 // === Device frame switcher ===
 const devices={
@@ -932,7 +1024,7 @@ function activateScreen(){elements=screens[activeScreen].elements;selectedId=nul
 function switchScreen(key){if(key===activeScreen||!screens[key])return;screens[activeScreen].elements=elements;activeScreen=key;document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+key).classList.add('active');activateScreen()}
 function assignIds(e){e={...e,id:e.id||uid()};if(e.children)e.children=e.children.map(c=>assignIds({...c}));return e}
 function maxId(els){let m=0;els.forEach(e=>{m=Math.max(m,parseInt(e.id)||0);if(e.children)m=Math.max(m,maxId(e.children))});return m}
-function resetToDefaults(){nextId=1;loadScreenDefs('home');loadScreenDefs('detail');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
+function resetToDefaults(){clearSavedState();nextId=1;loadScreenDefs('home');loadScreenDefs('detail');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
 // === Find / mutate by id ===
 function findById(id,els){els=els||elements;for(let i=0;i<els.length;i++){if(els[i].id===id)return{el:els[i],parent:els,idx:i};if(els[i].children){const r=findById(id,els[i].children);if(r)return r}}return null}
 function findParentOf(id,els){els=els||elements;for(const e of els){if(e.id===id)return els;if(e.children){const r=findParentOf(id,e.children);if(r)return r}}return null}
@@ -1253,7 +1345,7 @@ function macColorWell(id,field,value){const safe=(value||'#000000').toUpperCase(
 
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
 
-function updatePreview(){sendToPreview()}
+function updatePreview(){saveStateDebounced();sendToPreview()}
 function sendToPreview(){
     const lightCfg=getConfig();
     const lightMsg=JSON.stringify(lightCfg);
