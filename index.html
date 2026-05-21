@@ -1490,10 +1490,7 @@ function showHoverAt(rect){
     });
     document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
     const row=document.querySelector(`.outline-row[data-id="${rect.id}"]`);
-    if(row){
-        row.classList.add('preview-hover');
-        row.scrollIntoView({block:'nearest',behavior:'smooth'});
-    }
+    if(row)row.classList.add('preview-hover');
 }
 function hideHover(){
     document.querySelectorAll('.preview-highlight').forEach(hl=>hl.classList.remove('visible'));
