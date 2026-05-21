@@ -658,6 +658,8 @@ function init(){
     }else{
         fetchScreen('home');
     }
+    // Once Roboto loads, recompute hit-box overlay so measurements use the real font, not the fallback
+    if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>renderPreviewOverlay())}
 }
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
 function cycleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==null?'light':cur==='light'?'dark':null;if(next){document.documentElement.setAttribute('data-theme',next);localStorage.setItem('theme',next)}else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('theme')}updateThemeButton()}
@@ -1356,86 +1358,93 @@ function _measureWidth(text,fontSize,weight){
     _measureEl.style.whiteSpace='normal';
     return w;
 }
-function intrinsicWidth(el){
-    if(el.type==='button'){
-        const fs=el.fontSize||16;
-        const padH=el.paddingH!=null?el.paddingH:32;
-        return padH*2+_measureWidth(el.text||'Button',fs,600);
-    }
-    if(el.type==='text'){
-        const fs=el.fontSize||16;
-        const padH=el.paddingH||0;
-        return padH*2+_measureWidth(el.text||' ',fs,400);
-    }
-    if(el.type==='icon')return el.fontSize||24;
-    if(el.type==='hspacer')return el.width||16;
-    return 60;
-}
-function measureElement(el,availW){
+// elementSize returns the LAYOUT BOX for an element (incl. its own padding/intrinsic padding).
+// `fillsWidth` indicates whether the element takes the full parent width or just its intrinsic width
+// (Compose `Text` without an explicit width modifier is intrinsic + aligned by parent; `Card`/`Row`/`Button`(top-level)/`Spacer`/`Divider` all `fillMaxWidth`).
+function elementSize(el,parentWidth){
     const t=el.type;
-    if(t==='spacer')return el.height||16;
-    if(t==='hspacer')return 0;
-    if(t==='divider')return el.height||1;
+    if(t==='spacer')return{width:parentWidth,height:el.height||16,fillsWidth:true};
+    if(t==='hspacer')return{width:el.width||16,height:0,fillsWidth:false};
+    if(t==='divider')return{width:parentWidth,height:el.height||1,fillsWidth:true};
     if(t==='text'){
         const fs=el.fontSize||16;
         const padH=el.paddingH||0;
         const padV=el.paddingV||0;
-        const innerW=Math.max(8,availW-padH*2);
-        const textH=_measureHeight(el.text||'',fs,innerW,400);
-        return textH+padV*2+8;  // +8 matches Compose Text's intrinsic padding(bottom=8)
+        const maxTextW=Math.max(8,parentWidth-padH*2);
+        const naturalW=_measureWidth(el.text||' ',fs,400);
+        const textW=Math.min(naturalW,maxTextW);
+        const textH=_measureHeight(el.text||' ',fs,Math.max(textW+2,maxTextW),400);  // height with actual wrap
+        // Box: text + padH*2 horizontally; text + padV*2 + 8 vertically (Compose adds padding(bottom=8))
+        return{width:textW+padH*2,height:textH+padV*2+8,fillsWidth:false};
+    }
+    if(t==='icon'){
+        const fs=el.fontSize||24;
+        return{width:fs,height:fs,fillsWidth:false};
     }
     if(t==='button'){
         const fs=el.fontSize||16;
+        const padH=el.paddingH!=null?el.paddingH:32;
         const padV=el.paddingV!=null?el.paddingV:14;
         const textH=_measureHeight(el.text||'Button',fs,9999,600);
-        return padV*2+textH;
+        const textW=_measureWidth(el.text||'Button',fs,600);
+        return{width:textW+padH*2,height:padV*2+textH,fillsWidth:true};  // ButtonElement defaults to fillWidth=true at top level
     }
     if(t==='card'){
         const padH=el.paddingH!=null?el.paddingH:16;
         const padV=el.paddingV!=null?el.paddingV:16;
-        const innerW=Math.max(8,availW-padH*2);
+        const innerW=Math.max(8,parentWidth-padH*2);
         let sum=0;
-        if(el.children)for(const c of el.children)sum+=measureElement(c,innerW);
-        return sum+padV*2;
+        if(el.children)for(const c of el.children)sum+=elementSize(c,innerW).height;
+        return{width:parentWidth,height:sum+padV*2,fillsWidth:true};
     }
     if(t==='row'){
         let mx=0;
-        if(el.children)for(const c of el.children)mx=Math.max(mx,measureElement(c,availW));
-        return mx+8;  // padding(vertical=4)
+        if(el.children)for(const c of el.children)mx=Math.max(mx,elementSize(c,parentWidth).height);
+        return{width:parentWidth,height:mx+8,fillsWidth:true};
     }
-    if(t==='icon')return el.fontSize||24;
-    return 0;
+    return{width:parentWidth,height:0,fillsWidth:true};
 }
-function layoutTree(arr,top,left,width){
-    // Returns flat list of rects {id, top, left, width, height} for arr and all nested children
+function alignX(left,parentWidth,childWidth,align){
+    if(align==='start')return left;
+    if(align==='end')return left+parentWidth-childWidth;
+    return left+(parentWidth-childWidth)/2;
+}
+// layoutTree positions each element honoring the parent's horizontalAlignment:
+// - root Column has horizontalAlignment=CenterHorizontally (always 'center')
+// - cards have horizontalAlignment from el.align (default 'center')
+// - rows have horizontalArrangement=SpaceEvenly (gaps around+between, intrinsic widths)
+function layoutTree(arr,top,left,parentWidth,alignment){
+    const al=alignment||'center';
     const out=[];
     let y=top;
     for(const el of arr){
-        const h=measureElement(el,width);
-        out.push({id:el.id,top:y,left,width,height:h});
+        const sz=elementSize(el,parentWidth);
+        const elLeft=sz.fillsWidth?left:alignX(left,parentWidth,sz.width,al);
+        out.push({id:el.id,top:y,left:elLeft,width:sz.width,height:sz.height});
         if(el.type==='card'&&el.children&&el.children.length){
             const padH=el.paddingH!=null?el.paddingH:16;
             const padV=el.paddingV!=null?el.paddingV:16;
-            const innerW=Math.max(8,width-padH*2);
-            out.push(...layoutTree(el.children,y+padV,left+padH,innerW));
+            const innerW=Math.max(8,sz.width-padH*2);
+            const childAlign=el.align||'center';
+            out.push(...layoutTree(el.children,y+padV,elLeft+padH,innerW,childAlign));
         }else if(el.type==='row'&&el.children&&el.children.length){
-            // Compose Arrangement.SpaceEvenly: equal gaps around AND between children
-            // total = sumIntrinsic + (n+1) * gap; gap = (width - sumIntrinsic) / (n+1)
-            const childWidths=el.children.map(c=>intrinsicWidth(c));
-            const sumW=childWidths.reduce((a,b)=>a+b,0);
-            const gap=Math.max(0,(width-sumW)/(el.children.length+1));
-            const rowTop=y+4;  // padding(vertical=4)
-            const rowMid=rowTop+(h-8)/2;  // vertical CenterVertically within the row's content area
-            let x=left+gap;
+            // SpaceEvenly: gaps around + between, children at intrinsic widths
+            const sizes=el.children.map(c=>elementSize(c,sz.width));
+            const sumW=sizes.reduce((a,s)=>a+s.width,0);
+            const gap=Math.max(0,(sz.width-sumW)/(el.children.length+1));
+            const rowContentTop=y+4;  // padding(vertical=4)
+            const rowContentH=sz.height-8;
+            let x=elLeft+gap;
             for(let i=0;i<el.children.length;i++){
                 const ch=el.children[i];
-                const cw=childWidths[i];
-                const ch_h=measureElement(ch,cw);
-                out.push({id:ch.id,top:rowMid-ch_h/2,left:x,width:cw,height:ch_h});
-                x+=cw+gap;
+                const csz=sizes[i];
+                // CenterVertically within the row's content area
+                const cTop=rowContentTop+(rowContentH-csz.height)/2;
+                out.push({id:ch.id,top:cTop,left:x,width:csz.width,height:csz.height});
+                x+=csz.width+gap;
             }
         }
-        y+=h;
+        y+=sz.height;
     }
     return out;
 }
