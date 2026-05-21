@@ -1334,7 +1334,8 @@ let _measureEl=null;
 function _ensureMeasure(){
     if(_measureEl)return;
     _measureEl=document.createElement('div');
-    _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:normal;white-space:normal;word-break:normal';
+    // line-height:1.15 — slightly tighter than CSS 'normal' (~1.18 for Roboto), closer to Compose Text's actual rendered metrics with no explicit lineHeight
+    _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:1.15;white-space:normal;word-break:normal';
     document.body.appendChild(_measureEl);
 }
 function _measureHeight(text,fontSize,width,weight){
@@ -1479,11 +1480,12 @@ function findRectAt(x,y){
 }
 function showHoverAt(rect){
     if(!rect)return;
+    // 2px slop around the rect — gives visual forgiveness against the ~1-2px font-metric drift
     document.querySelectorAll('.preview-highlight').forEach(hl=>{
-        hl.style.top=rect.top+'px';
-        hl.style.left=rect.left+'px';
-        hl.style.width=rect.width+'px';
-        hl.style.height=rect.height+'px';
+        hl.style.top=(rect.top-2)+'px';
+        hl.style.left=(rect.left-2)+'px';
+        hl.style.width=(rect.width+4)+'px';
+        hl.style.height=(rect.height+4)+'px';
         hl.classList.add('visible');
     });
     document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
@@ -1505,7 +1507,7 @@ function setupIframeHover(iframeId){
             const doc=f.contentDocument;if(!doc)return;
             doc.addEventListener('pointermove',e=>{
                 const r=findRectAt(e.clientX,e.clientY);
-                if(r)showHoverAt(r);
+                if(r)showHoverAt(r);else hideHover();
             },true);
             doc.addEventListener('pointerleave',hideHover,true);
             doc.addEventListener('click',e=>{
