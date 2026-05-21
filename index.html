@@ -496,7 +496,6 @@
                     <div class="sb-section">
                         <div class="sb-section-head"><span>Screens</span></div>
                         <button class="sb-row active" id="tab-home" onclick="switchScreen('home')"><span class="material-icons-round sb-row-icon">home</span><span class="sb-row-label">Home</span></button>
-                        <button class="sb-row" id="tab-detail" onclick="switchScreen('detail')"><span class="material-icons-round sb-row-icon">article</span><span class="sb-row-label">Detail</span></button>
                     </div>
                 </div>
                 <div class="sb-region sb-region-palette">
@@ -597,8 +596,7 @@
 const REPO='achatikyan',REPO_N='remotecompose';
 const BUILD_VERSION=84;
 const screens={
-    home:{file:'config.json',label:'Home',elements:[],bg:'#FFFBFE',scrollable:true,padding:16},
-    detail:{file:'config_detail.json',label:'Detail',elements:[],bg:'#FFFBFE',scrollable:true,padding:16}
+    home:{file:'config.json',label:'Home',elements:[],bg:'#FFFBFE',scrollable:true,padding:16}
 };
 let activeScreen='home';
 let elements=[];
@@ -635,47 +633,7 @@ const defaultsHome=[
         {type:'button',text:'Tonal',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'action_b'}
     ]},
     {type:'spacer',height:20},
-    {type:'button',text:'Go to Detail',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:12,actionName:'navigate:detail'},
-    {type:'spacer',height:16},
     {type:'text',text:'Change anything from the browser. No app update needed.',color:'#79747E',fontSize:12}
-];
-const defaultsDetail=[
-    {type:'spacer',height:8},
-    {type:'text',text:'Features',color:'#1C1B1F',fontSize:28},
-    {type:'spacer',height:2},
-    {type:'text',text:'Everything below is server-driven',color:'#49454F',fontSize:14},
-    {type:'spacer',height:24},
-    {type:'text',text:"WHAT'S INSIDE",color:'#49454F',fontSize:11,paddingH:4},
-    {type:'spacer',height:8},
-    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
-        {type:'text',text:'Remote Layouts',color:'#6750A4',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively.',color:'#49454F',fontSize:14}
-    ]},
-    {type:'spacer',height:6},
-    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
-        {type:'text',text:'Click Actions',color:'#7D5260',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Buttons fire HostAction events the app handles \u2014 toasts, navigation, or custom logic.',color:'#49454F',fontSize:14}
-    ]},
-    {type:'spacer',height:6},
-    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',actionName:'card_clicked',children:[
-        {type:'text',text:'Clickable Cards',color:'#BA1A1A',fontSize:16},
-        {type:'spacer',height:4},
-        {type:'text',text:'Tap this card. The entire surface is a click target, not just a button.',color:'#49454F',fontSize:14}
-    ]},
-    {type:'spacer',height:24},
-    {type:'text',text:'TRY IT',color:'#49454F',fontSize:11,paddingH:4},
-    {type:'spacer',height:8},
-    {type:'row',children:[
-        {type:'button',text:'Toast',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'show_toast'},
-        {type:'button',text:'Navigate',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'navigate:home'},
-        {type:'button',text:'Alert',color:'#BA1A1A',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'show_alert'}
-    ]},
-    {type:'spacer',height:20},
-    {type:'button',text:'Back to Home',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#79747E',borderWidth:1,actionName:'navigate:home'},
-    {type:'spacer',height:16},
-    {type:'text',text:'No app update required. Edit anywhere, see it everywhere.',color:'#79747E',fontSize:12}
 ];
 function init(){
     const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;
@@ -696,7 +654,7 @@ function init(){
         document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.toggle('active',t.id==='tab-'+activeScreen));
         activateScreen();
     }else{
-        fetchScreen('home');fetchScreen('detail');
+        fetchScreen('home');
     }
 }
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
@@ -772,7 +730,7 @@ function importProject(){
                     if(s.padding!=null)screens[k].padding=s.padding;
                     if(Array.isArray(s.elements))screens[k].elements=s.elements.map(e=>assignIds(e));
                 }
-                nextId=Math.max(maxId(screens.home.elements)+1,maxId(screens.detail.elements)+1,1);
+                nextId=Math.max(maxId(screens.home.elements)+1,1);
                 selectedId=null;
                 activateScreen();
                 saveState();
@@ -1154,12 +1112,12 @@ async function fetchScreen(key){
     const s=screens[key];
     try{const r=await fetch(s.file+'?'+Date.now());if(r.ok){const c=await r.json();s.bg=c.backgroundColor||s.bg;if(c.scrollable!=null)s.scrollable=c.scrollable;if(c.padding!=null)s.padding=c.padding;s.elements=(c.elements||[]).map(e=>assignIds(e));nextId=Math.max(nextId,maxId(s.elements)+1)}else{loadScreenDefs(key)}}catch{loadScreenDefs(key)}
     if(key===activeScreen)activateScreen()}
-function loadScreenDefs(key){const m={home:defaultsHome,detail:defaultsDetail};const defs=m[key]||[];if(screens[key])screens[key].elements=defs.map(e=>assignIds(JSON.parse(JSON.stringify(e))))}
+function loadScreenDefs(key){const m={home:defaultsHome};const defs=m[key]||[];if(screens[key])screens[key].elements=defs.map(e=>assignIds(JSON.parse(JSON.stringify(e))))}
 function activateScreen(){elements=screens[activeScreen].elements;selectedId=null;const info=document.getElementById('statusbarInfo');if(info)info.textContent=screens[activeScreen].label;render()}
 function switchScreen(key){if(key===activeScreen||!screens[key])return;screens[activeScreen].elements=elements;activeScreen=key;document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+key).classList.add('active');activateScreen()}
 function assignIds(e){e={...e,id:e.id||uid()};if(e.children)e.children=e.children.map(c=>assignIds({...c}));return e}
 function maxId(els){let m=0;els.forEach(e=>{m=Math.max(m,parseInt(e.id)||0);if(e.children)m=Math.max(m,maxId(e.children))});return m}
-function resetToDefaults(){clearSavedState();clearHistory();nextId=1;loadScreenDefs('home');loadScreenDefs('detail');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
+function resetToDefaults(){clearSavedState();clearHistory();nextId=1;loadScreenDefs('home');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
 // === Find / mutate by id ===
 function findById(id,els){els=els||elements;for(let i=0;i<els.length;i++){if(els[i].id===id)return{el:els[i],parent:els,idx:i};if(els[i].children){const r=findById(id,els[i].children);if(r)return r}}return null}
 function findParentOf(id,els){els=els||elements;for(const e of els){if(e.id===id)return els;if(e.children){const r=findParentOf(id,e.children);if(r)return r}}return null}

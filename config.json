@@ -34,9 +34,6 @@
     ]},
     { "type": "spacer", "id": "s7", "height": 20 },
 
-    { "type": "button", "id": "btnGo", "text": "Go to Detail", "color": "#6750A4", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 20, "paddingH": 24, "paddingV": 12, "actionName": "navigate:detail" },
-    { "type": "spacer", "id": "s8", "height": 16 },
-
     { "type": "text", "id": "foot", "text": "Change anything from the browser. No app update needed.", "color": "#79747E", "fontSize": 12 }
   ]
 }
