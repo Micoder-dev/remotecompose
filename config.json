@@ -1,42 +1,42 @@
 {
-  "backgroundColor": "#F2F2F7",
+  "backgroundColor": "#FFFBFE",
   "padding": 16,
   "scrollable": true,
   "elements": [
     { "type": "spacer", "id": "s0", "height": 8 },
-    { "type": "text", "id": "title", "text": "Remote Compose", "color": "#1D1D1F", "fontSize": 28 },
+    { "type": "text", "id": "title", "text": "Remote Compose", "color": "#1C1B1F", "fontSize": 28 },
     { "type": "spacer", "id": "s1", "height": 2 },
-    { "type": "text", "id": "sub", "text": "Server-driven UI, rendered natively", "color": "#6E6E73", "fontSize": 13 },
+    { "type": "text", "id": "sub", "text": "Server-driven UI, rendered natively", "color": "#49454F", "fontSize": 14 },
     { "type": "spacer", "id": "s2", "height": 28 },
 
-    { "type": "text", "id": "sec1", "text": "FEATURES", "color": "#6E6E73", "fontSize": 11, "paddingH": 4 },
+    { "type": "text", "id": "sec1", "text": "FEATURES", "color": "#49454F", "fontSize": 11, "paddingH": 4 },
     { "type": "spacer", "id": "s3", "height": 8 },
 
-    { "type": "card", "id": "c1", "color": "#FFFFFF", "cornerRadius": 12, "paddingH": 16, "paddingV": 14, "align": "start", "children": [
-      { "type": "text", "id": "c1t", "text": "Dynamic Layouts", "color": "#1D1D1F", "fontSize": 15 },
-      { "type": "spacer", "id": "c1s", "height": 2 },
-      { "type": "text", "id": "c1b", "text": "Add, remove, and reorder elements — no app update needed.", "color": "#6E6E73", "fontSize": 13 }
+    { "type": "card", "id": "c1", "color": "#E7E0EC", "cornerRadius": 12, "paddingH": 16, "paddingV": 16, "align": "start", "children": [
+      { "type": "text", "id": "c1t", "text": "Dynamic Layouts", "color": "#1C1B1F", "fontSize": 16 },
+      { "type": "spacer", "id": "c1s", "height": 4 },
+      { "type": "text", "id": "c1b", "text": "Add, remove, and reorder elements — no app update needed.", "color": "#49454F", "fontSize": 14 }
     ]},
     { "type": "spacer", "id": "s4", "height": 6 },
-    { "type": "card", "id": "c2", "color": "#FFFFFF", "cornerRadius": 12, "paddingH": 16, "paddingV": 14, "align": "start", "actionName": "card_tap", "children": [
-      { "type": "text", "id": "c2t", "text": "Tap to Test", "color": "#1D1D1F", "fontSize": 15 },
-      { "type": "spacer", "id": "c2s", "height": 2 },
-      { "type": "text", "id": "c2b", "text": "Click events fire through to the host app.", "color": "#6E6E73", "fontSize": 13 }
+    { "type": "card", "id": "c2", "color": "#E7E0EC", "cornerRadius": 12, "paddingH": 16, "paddingV": 16, "align": "start", "actionName": "card_tap", "children": [
+      { "type": "text", "id": "c2t", "text": "Tap to Test", "color": "#1C1B1F", "fontSize": 16 },
+      { "type": "spacer", "id": "c2s", "height": 4 },
+      { "type": "text", "id": "c2b", "text": "Click events fire through to the host app.", "color": "#49454F", "fontSize": 14 }
     ]},
     { "type": "spacer", "id": "s5", "height": 24 },
 
-    { "type": "text", "id": "sec2", "text": "ACTIONS", "color": "#6E6E73", "fontSize": 11, "paddingH": 4 },
+    { "type": "text", "id": "sec2", "text": "ACTIONS", "color": "#49454F", "fontSize": 11, "paddingH": 4 },
     { "type": "spacer", "id": "s6", "height": 8 },
 
     { "type": "row", "id": "row1", "children": [
-      { "type": "button", "id": "btnA", "text": "Primary", "color": "#007AFF", "textColor": "#FFFFFF", "fontSize": 15, "cornerRadius": 10, "actionName": "action_a" },
-      { "type": "button", "id": "btnB", "text": "Secondary", "color": "#34C759", "textColor": "#FFFFFF", "fontSize": 15, "cornerRadius": 10, "actionName": "action_b" }
+      { "type": "button", "id": "btnA", "text": "Filled", "color": "#6750A4", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 20, "paddingH": 24, "paddingV": 10, "actionName": "action_a" },
+      { "type": "button", "id": "btnB", "text": "Tonal", "color": "#E8DEF8", "textColor": "#1D192B", "fontSize": 14, "cornerRadius": 20, "paddingH": 24, "paddingV": 10, "actionName": "action_b" }
     ]},
     { "type": "spacer", "id": "s7", "height": 20 },
 
-    { "type": "button", "id": "btnGo", "text": "Go to Detail", "color": "#007AFF", "textColor": "#FFFFFF", "fontSize": 17, "cornerRadius": 12, "actionName": "navigate:detail" },
+    { "type": "button", "id": "btnGo", "text": "Go to Detail", "color": "#6750A4", "textColor": "#FFFFFF", "fontSize": 14, "cornerRadius": 20, "paddingH": 24, "paddingV": 12, "actionName": "navigate:detail" },
     { "type": "spacer", "id": "s8", "height": 16 },
 
-    { "type": "text", "id": "foot", "text": "Change anything from the browser. No app update needed.", "color": "#86868B", "fontSize": 12 }
+    { "type": "text", "id": "foot", "text": "Change anything from the browser. No app update needed.", "color": "#79747E", "fontSize": 12 }
   ]
 }

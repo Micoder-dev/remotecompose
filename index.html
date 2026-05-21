@@ -576,8 +576,8 @@
 const REPO='achatikyan',REPO_N='remotecompose';
 const BUILD_VERSION=84;
 const screens={
-    home:{file:'config.json',label:'Home',elements:[],bg:'#F2F2F7',scrollable:true,padding:16},
-    detail:{file:'config_detail.json',label:'Detail',elements:[],bg:'#F2F2F7',scrollable:true,padding:16}
+    home:{file:'config.json',label:'Home',elements:[],bg:'#FFFBFE',scrollable:true,padding:16},
+    detail:{file:'config_detail.json',label:'Detail',elements:[],bg:'#FFFBFE',scrollable:true,padding:16}
 };
 let activeScreen='home';
 let elements=[];
@@ -589,72 +589,72 @@ function uid(){return String(nextId++)}
 function currentFile(){return screens[activeScreen].file}
 const defaultsHome=[
     {type:'spacer',height:8},
-    {type:'text',text:'Remote Compose',color:'#1D1D1F',fontSize:28},
+    {type:'text',text:'Remote Compose',color:'#1C1B1F',fontSize:28},
     {type:'spacer',height:2},
-    {type:'text',text:'Server-driven UI, rendered natively',color:'#6E6E73',fontSize:13},
+    {type:'text',text:'Server-driven UI, rendered natively',color:'#49454F',fontSize:14},
     {type:'spacer',height:28},
-    {type:'text',text:'FEATURES',color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'text',text:'FEATURES',color:'#49454F',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
-        {type:'text',text:'Dynamic Layouts',color:'#1D1D1F',fontSize:15},
-        {type:'spacer',height:2},
-        {type:'text',text:'Add, remove, and reorder elements — no app update needed.',color:'#6E6E73',fontSize:13}
+    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
+        {type:'text',text:'Dynamic Layouts',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',height:4},
+        {type:'text',text:'Add, remove, and reorder elements — no app update needed.',color:'#49454F',fontSize:14}
     ]},
     {type:'spacer',height:6},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',actionName:'card_tap',children:[
-        {type:'text',text:'Tap to Test',color:'#1D1D1F',fontSize:15},
-        {type:'spacer',height:2},
-        {type:'text',text:'Click events fire through to the host app.',color:'#6E6E73',fontSize:13}
+    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',actionName:'card_tap',children:[
+        {type:'text',text:'Tap to Test',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',height:4},
+        {type:'text',text:'Click events fire through to the host app.',color:'#49454F',fontSize:14}
     ]},
     {type:'spacer',height:24},
-    {type:'text',text:'ACTIONS',color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'text',text:'ACTIONS',color:'#49454F',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
     {type:'row',children:[
-        {type:'button',text:'Primary',color:'#007AFF',textColor:'#FFFFFF',fontSize:15,cornerRadius:10,actionName:'action_a'},
-        {type:'button',text:'Secondary',color:'#34C759',textColor:'#FFFFFF',fontSize:15,cornerRadius:10,actionName:'action_b'}
+        {type:'button',text:'Filled',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'action_a'},
+        {type:'button',text:'Tonal',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'action_b'}
     ]},
     {type:'spacer',height:20},
-    {type:'button',text:'Go to Detail',color:'#007AFF',textColor:'#FFFFFF',fontSize:17,cornerRadius:12,actionName:'navigate:detail'},
+    {type:'button',text:'Go to Detail',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:12,actionName:'navigate:detail'},
     {type:'spacer',height:16},
-    {type:'text',text:'Change anything from the browser. No app update needed.',color:'#86868B',fontSize:12}
+    {type:'text',text:'Change anything from the browser. No app update needed.',color:'#79747E',fontSize:12}
 ];
 const defaultsDetail=[
     {type:'spacer',height:8},
-    {type:'text',text:'Features',color:'#1D1D1F',fontSize:28},
+    {type:'text',text:'Features',color:'#1C1B1F',fontSize:28},
     {type:'spacer',height:2},
-    {type:'text',text:'Everything below is server-driven',color:'#6E6E73',fontSize:13},
+    {type:'text',text:'Everything below is server-driven',color:'#49454F',fontSize:14},
     {type:'spacer',height:24},
-    {type:'text',text:"WHAT'S INSIDE",color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'text',text:"WHAT'S INSIDE",color:'#49454F',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
-        {type:'text',text:'Remote Layouts',color:'#007AFF',fontSize:15},
-        {type:'spacer',height:2},
-        {type:'text',text:'Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively.',color:'#6E6E73',fontSize:13}
+    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
+        {type:'text',text:'Remote Layouts',color:'#6750A4',fontSize:16},
+        {type:'spacer',height:4},
+        {type:'text',text:'Text, buttons, cards, rows, spacers, dividers \u2014 all rendered natively.',color:'#49454F',fontSize:14}
     ]},
     {type:'spacer',height:6},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
-        {type:'text',text:'Click Actions',color:'#34C759',fontSize:15},
-        {type:'spacer',height:2},
-        {type:'text',text:'Buttons fire HostAction events the app handles \u2014 toasts, navigation, or custom logic.',color:'#6E6E73',fontSize:13}
+    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
+        {type:'text',text:'Click Actions',color:'#7D5260',fontSize:16},
+        {type:'spacer',height:4},
+        {type:'text',text:'Buttons fire HostAction events the app handles \u2014 toasts, navigation, or custom logic.',color:'#49454F',fontSize:14}
     ]},
     {type:'spacer',height:6},
-    {type:'card',color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',actionName:'card_clicked',children:[
-        {type:'text',text:'Clickable Cards',color:'#FF3B30',fontSize:15},
-        {type:'spacer',height:2},
-        {type:'text',text:'Tap this card. The entire surface is a click target, not just a button.',color:'#6E6E73',fontSize:13}
+    {type:'card',color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',actionName:'card_clicked',children:[
+        {type:'text',text:'Clickable Cards',color:'#BA1A1A',fontSize:16},
+        {type:'spacer',height:4},
+        {type:'text',text:'Tap this card. The entire surface is a click target, not just a button.',color:'#49454F',fontSize:14}
     ]},
     {type:'spacer',height:24},
-    {type:'text',text:'TRY IT',color:'#6E6E73',fontSize:11,paddingH:4},
+    {type:'text',text:'TRY IT',color:'#49454F',fontSize:11,paddingH:4},
     {type:'spacer',height:8},
     {type:'row',children:[
-        {type:'button',text:'Toast',color:'#007AFF',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'show_toast'},
-        {type:'button',text:'Navigate',color:'#34C759',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'navigate:home'},
-        {type:'button',text:'Alert',color:'#FF3B30',textColor:'#FFFFFF',fontSize:14,cornerRadius:10,actionName:'show_alert'}
+        {type:'button',text:'Toast',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'show_toast'},
+        {type:'button',text:'Navigate',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'navigate:home'},
+        {type:'button',text:'Alert',color:'#BA1A1A',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'show_alert'}
     ]},
     {type:'spacer',height:20},
-    {type:'button',text:'Back to Home',color:'#FFFFFF',textColor:'#007AFF',fontSize:17,cornerRadius:12,actionName:'navigate:home',borderColor:'#D1D1D6',borderWidth:1},
+    {type:'button',text:'Back to Home',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#79747E',borderWidth:1,actionName:'navigate:home'},
     {type:'spacer',height:16},
-    {type:'text',text:'No app update required. Edit anywhere, see it everywhere.',color:'#86868B',fontSize:12}
+    {type:'text',text:'No app update required. Edit anywhere, see it everywhere.',color:'#79747E',fontSize:12}
 ];
 function init(){const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;applyStoredTheme();applyStoredViewMode();applyStoredDevice();watchWorkspaceResize();updateVersionLabel();fetchScreen('home');fetchScreen('detail')}
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
