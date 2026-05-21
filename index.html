@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Remote Compose Editor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <style>
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -1328,8 +1328,21 @@ function render(){renderOutline();renderInspector();renderBlueprint();renderPrev
 function countAll(arr){let c=0;for(const e of arr){c++;if(e.children)c+=countAll(e.children)}return c}
 
 // === Preview hit-test overlay (devtools-style hover linkage) ===
-// Approximates Compose layout in JS so we can position invisible hit-boxes over each element.
-// Hovering a hit → outline row scrolls into view + gets a highlight. Clicking selects.
+// Mirrors Compose layout in JS so we can position invisible hit-boxes at each element's rect.
+// Uses a hidden DOM measurer in Roboto (Compose Multiplatform Material 3 default) — much more accurate than charsPerLine heuristics.
+let _measureEl=null;
+function _measure(text,fontSize,width,weight){
+    if(!_measureEl){
+        _measureEl=document.createElement('div');
+        _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:1.4;white-space:normal;word-break:normal;letter-spacing:.15px';
+        document.body.appendChild(_measureEl);
+    }
+    _measureEl.style.fontSize=fontSize+'px';
+    _measureEl.style.width=width+'px';
+    _measureEl.style.fontWeight=weight||400;
+    _measureEl.textContent=text||' ';
+    return _measureEl.getBoundingClientRect().height;
+}
 function measureElement(el,availW){
     const t=el.type;
     if(t==='spacer')return el.height||16;
@@ -1340,14 +1353,15 @@ function measureElement(el,availW){
         const padH=el.paddingH||0;
         const padV=el.paddingV||0;
         const innerW=Math.max(8,availW-padH*2);
-        const charsPerLine=Math.max(1,Math.floor(innerW/(fs*0.55)));
-        const lines=Math.max(1,Math.ceil((el.text||'').length/charsPerLine));
-        return lines*fs*1.2+padV*2+8;  // +8 matches Compose Text's intrinsic padding(bottom=8)
+        const textH=_measure(el.text||'',fs,innerW,400);
+        return textH+padV*2+8;  // +8 matches Compose Text's intrinsic padding(bottom=8)
     }
     if(t==='button'){
         const fs=el.fontSize||16;
         const padV=el.paddingV!=null?el.paddingV:14;
-        return padV*2+fs*1.2;
+        // Button text is single line (no wrap), SemiBold
+        const textH=_measure(el.text||'Button',fs,9999,600);
+        return padV*2+textH;
     }
     if(t==='card'){
         const padH=el.paddingH!=null?el.paddingH:16;
