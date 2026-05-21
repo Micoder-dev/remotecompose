@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Remote Compose Editor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <style>
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -193,13 +193,7 @@
         }
         .phone-screen iframe{width:100%;height:100%;border:none;background:#fff;display:block}
 
-        /* Preview hit-test overlay — single highlight that follows cursor, driven by iframe pointermove */
-        .preview-overlay{position:absolute;inset:0;pointer-events:none;z-index:4}
-        .preview-highlight{position:absolute;pointer-events:none;box-sizing:border-box;outline:2px solid #007AFF;background:rgba(0,122,255,.10);opacity:0;transition:top 80ms cubic-bezier(.2,.6,.2,1),left 80ms cubic-bezier(.2,.6,.2,1),width 80ms cubic-bezier(.2,.6,.2,1),height 80ms cubic-bezier(.2,.6,.2,1),opacity 100ms;border-radius:2px}
-        .preview-highlight.visible{opacity:1}
         /* Outline row highlight when its element is hovered in the preview */
-        .outline-row.preview-hover{background:color-mix(in srgb,var(--primary) 20%,transparent)}
-        .outline-row.preview-hover.selected{background:var(--primary)}
         .phone-camera{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
         .phone-camera.notch-dot{top:8px;width:8px;height:8px;background:#0a0a0a;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.04)}
         .phone-camera.notch-island{top:10px;width:114px;height:32px;background:#000;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
@@ -554,7 +548,6 @@
                                     <div class="phone-screen">
                                         <div class="phone-camera notch-island"></div>
                                         <iframe id="composePreview" src="preview/index.html" onload="onPreviewLoad()"></iframe>
-                                        <div class="preview-overlay" aria-hidden="true"></div>
                                     </div>
                                 </div>
                             </div>
@@ -569,7 +562,6 @@
                                     <div class="phone-screen">
                                         <div class="phone-camera notch-island"></div>
                                         <iframe id="darkPreview" src="preview/index.html" onload="onDarkLoad()"></iframe>
-                                        <div class="preview-overlay" aria-hidden="true"></div>
                                     </div>
                                 </div>
                             </div>
@@ -654,11 +646,6 @@ function init(){
     }else{
         fetchScreen('home');
     }
-    // Once Roboto loads, recompute hit-box overlay so measurements use the real font, not the fallback
-    if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>renderPreviewOverlay())}
-    // Iframe pointermove hover linkage (same-origin preview iframes)
-    setupIframeHover('composePreview');
-    setupIframeHover('darkPreview');
 }
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
 function cycleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==null?'light':cur==='light'?'dark':null;if(next){document.documentElement.setAttribute('data-theme',next);localStorage.setItem('theme',next)}else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('theme')}updateThemeButton()}
@@ -791,7 +778,7 @@ function setDevice(key){
     currentDevice=key;
     localStorage.setItem('device',key);
     if(devicePopoverOpen)renderDevicePopover();
-    requestAnimationFrame(()=>{applyZoom();renderPreviewOverlay()});
+    requestAnimationFrame(()=>applyZoom());
 }
 
 // === View mode (Light / Both / Dark) ===
@@ -1325,162 +1312,8 @@ function onRowDrop(e,id){
 }
 
 // === Render orchestrator ===
-function render(){renderOutline();renderInspector();renderBlueprint();renderPreviewOverlay();updatePreview()}
+function render(){renderOutline();renderInspector();renderBlueprint();updatePreview()}
 function countAll(arr){let c=0;for(const e of arr){c++;if(e.children)c+=countAll(e.children)}return c}
-
-// === Preview hit-test overlay (devtools-style hover linkage) ===
-// Mirrors Compose layout in JS using a hidden DOM measurer with Roboto and Compose's intrinsic line-height ("normal").
-let _measureEl=null;
-function _ensureMeasure(){
-    if(_measureEl)return;
-    _measureEl=document.createElement('div');
-    // line-height:1.15 — slightly tighter than CSS 'normal' (~1.18 for Roboto), closer to Compose Text's actual rendered metrics with no explicit lineHeight
-    _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:1.15;white-space:normal;word-break:normal';
-    document.body.appendChild(_measureEl);
-}
-function _measureHeight(text,fontSize,width,weight){
-    _ensureMeasure();
-    _measureEl.style.fontSize=fontSize+'px';
-    _measureEl.style.width=width+'px';
-    _measureEl.style.fontWeight=weight||400;
-    _measureEl.style.whiteSpace='normal';
-    _measureEl.textContent=text||' ';
-    return _measureEl.getBoundingClientRect().height;
-}
-function _measureWidth(text,fontSize,weight){
-    _ensureMeasure();
-    _measureEl.style.fontSize=fontSize+'px';
-    _measureEl.style.width='auto';
-    _measureEl.style.whiteSpace='nowrap';
-    _measureEl.style.fontWeight=weight||400;
-    _measureEl.textContent=text||' ';
-    const w=_measureEl.getBoundingClientRect().width;
-    _measureEl.style.whiteSpace='normal';
-    return w;
-}
-// elementSize returns the LAYOUT BOX for an element (incl. its own padding/intrinsic padding).
-// `fillsWidth` indicates whether the element takes the full parent width or just its intrinsic width
-// (Compose `Text` without an explicit width modifier is intrinsic + aligned by parent; `Card`/`Row`/`Button`(top-level)/`Spacer`/`Divider` all `fillMaxWidth`).
-function elementSize(el,parentWidth){
-    const t=el.type;
-    if(t==='spacer')return{width:parentWidth,height:el.height||16,fillsWidth:true};
-    if(t==='hspacer')return{width:el.width||16,height:0,fillsWidth:false};
-    if(t==='divider')return{width:parentWidth,height:el.height||1,fillsWidth:true};
-    if(t==='text'){
-        const fs=el.fontSize||16;
-        const padH=el.paddingH||0;
-        const padV=el.paddingV||0;
-        const maxTextW=Math.max(8,parentWidth-padH*2);
-        const naturalW=_measureWidth(el.text||' ',fs,400);
-        const textW=Math.min(naturalW,maxTextW);
-        const textH=_measureHeight(el.text||' ',fs,Math.max(textW+2,maxTextW),400);  // height with actual wrap
-        // Box: text + padH*2 horizontally; text + padV*2 + 8 vertically (Compose adds padding(bottom=8))
-        return{width:textW+padH*2,height:textH+padV*2+8,fillsWidth:false};
-    }
-    if(t==='icon'){
-        const fs=el.fontSize||24;
-        return{width:fs,height:fs,fillsWidth:false};
-    }
-    if(t==='button'){
-        const fs=el.fontSize||16;
-        const padH=el.paddingH!=null?el.paddingH:32;
-        const padV=el.paddingV!=null?el.paddingV:14;
-        const textH=_measureHeight(el.text||'Button',fs,9999,600);
-        const textW=_measureWidth(el.text||'Button',fs,600);
-        return{width:textW+padH*2,height:padV*2+textH,fillsWidth:true};  // ButtonElement defaults to fillWidth=true at top level
-    }
-    if(t==='card'){
-        const padH=el.paddingH!=null?el.paddingH:16;
-        const padV=el.paddingV!=null?el.paddingV:16;
-        const innerW=Math.max(8,parentWidth-padH*2);
-        let sum=0;
-        if(el.children)for(const c of el.children)sum+=elementSize(c,innerW).height;
-        return{width:parentWidth,height:sum+padV*2,fillsWidth:true};
-    }
-    if(t==='row'){
-        let mx=0;
-        if(el.children)for(const c of el.children)mx=Math.max(mx,elementSize(c,parentWidth).height);
-        return{width:parentWidth,height:mx+8,fillsWidth:true};
-    }
-    return{width:parentWidth,height:0,fillsWidth:true};
-}
-function alignX(left,parentWidth,childWidth,align){
-    if(align==='start')return left;
-    if(align==='end')return left+parentWidth-childWidth;
-    return left+(parentWidth-childWidth)/2;
-}
-// layoutTree positions each element honoring the parent's horizontalAlignment:
-// - root Column has horizontalAlignment=CenterHorizontally (always 'center')
-// - cards have horizontalAlignment from el.align (default 'center')
-// - rows have horizontalArrangement=SpaceEvenly (gaps around+between, intrinsic widths)
-function layoutTree(arr,top,left,parentWidth,alignment){
-    const al=alignment||'center';
-    const out=[];
-    let y=top;
-    for(const el of arr){
-        const sz=elementSize(el,parentWidth);
-        const elLeft=sz.fillsWidth?left:alignX(left,parentWidth,sz.width,al);
-        out.push({id:el.id,top:y,left:elLeft,width:sz.width,height:sz.height});
-        if(el.type==='card'&&el.children&&el.children.length){
-            const padH=el.paddingH!=null?el.paddingH:16;
-            const padV=el.paddingV!=null?el.paddingV:16;
-            const innerW=Math.max(8,sz.width-padH*2);
-            const childAlign=el.align||'center';
-            out.push(...layoutTree(el.children,y+padV,elLeft+padH,innerW,childAlign));
-        }else if(el.type==='row'&&el.children&&el.children.length){
-            // SpaceEvenly: gaps around + between, children at intrinsic widths
-            const sizes=el.children.map(c=>elementSize(c,sz.width));
-            const sumW=sizes.reduce((a,s)=>a+s.width,0);
-            const gap=Math.max(0,(sz.width-sumW)/(el.children.length+1));
-            const rowContentTop=y+4;  // padding(vertical=4)
-            const rowContentH=sz.height-8;
-            let x=elLeft+gap;
-            for(let i=0;i<el.children.length;i++){
-                const ch=el.children[i];
-                const csz=sizes[i];
-                // CenterVertically within the row's content area
-                const cTop=rowContentTop+(rowContentH-csz.height)/2;
-                out.push({id:ch.id,top:cTop,left:x,width:csz.width,height:csz.height});
-                x+=csz.width+gap;
-            }
-        }
-        y+=sz.height;
-    }
-    return out;
-}
-// Hover overlay was removed — no layout computation needed anymore.
-function renderPreviewOverlay(){/* removed */}
-// Find the most-specific (smallest) rect containing the point. Smaller (child) elements win over their parents.
-function findRectAt(x,y){
-    let best=null,bestArea=Infinity;
-    for(const r of _layoutRects){
-        if(y>=r.top&&y<r.top+r.height&&x>=r.left&&x<r.left+r.width){
-            const a=r.width*r.height;
-            if(a<bestArea){best=r;bestArea=a}
-        }
-    }
-    return best;
-}
-function showHoverAt(rect){
-    if(!rect)return;
-    // 2px slop around the rect — gives visual forgiveness against the ~1-2px font-metric drift
-    document.querySelectorAll('.preview-highlight').forEach(hl=>{
-        hl.style.top=(rect.top-2)+'px';
-        hl.style.left=(rect.left-2)+'px';
-        hl.style.width=(rect.width+4)+'px';
-        hl.style.height=(rect.height+4)+'px';
-        hl.classList.add('visible');
-    });
-    document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
-    const row=document.querySelector(`.outline-row[data-id="${rect.id}"]`);
-    if(row)row.classList.add('preview-hover');
-}
-function hideHover(){
-    document.querySelectorAll('.preview-highlight').forEach(hl=>hl.classList.remove('visible'));
-    document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
-}
-// Preview→outline hover linkage was removed — keep as no-op so existing init() call sites still work.
-function setupIframeHover(){/* removed */}
 
 // === Outline (tree of elements) ===
 function renderOutline(){
