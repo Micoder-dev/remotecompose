@@ -1448,25 +1448,8 @@ function layoutTree(arr,top,left,parentWidth,alignment){
     }
     return out;
 }
-// Cached layout used by the iframe pointermove handler to find which element the cursor is over.
-let _layoutRects=[];
-function renderPreviewOverlay(){
-    const overlays=document.querySelectorAll('.preview-overlay');if(!overlays.length)return;
-    const s=screens[activeScreen];if(!s)return;
-    const d=devices[currentDevice];if(!d)return;
-    const padding=s.padding!=null?s.padding:24;
-    const innerW=d.w-padding*2;
-    _layoutRects=layoutTree(elements,padding,padding,innerW,'center');
-    // Render a single highlight div per overlay (positioned dynamically by iframe pointermove)
-    overlays.forEach(o=>{
-        if(!o.querySelector('.preview-highlight')){
-            const hl=document.createElement('div');
-            hl.className='preview-highlight';
-            o.innerHTML='';
-            o.appendChild(hl);
-        }
-    });
-}
+// Hover overlay was removed — no layout computation needed anymore.
+function renderPreviewOverlay(){/* removed */}
 // Find the most-specific (smallest) rect containing the point. Smaller (child) elements win over their parents.
 function findRectAt(x,y){
     let best=null,bestArea=Infinity;
@@ -1496,26 +1479,8 @@ function hideHover(){
     document.querySelectorAll('.preview-highlight').forEach(hl=>hl.classList.remove('visible'));
     document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
 }
-// Iframe pointer listeners — same-origin so we can attach into the iframe's document.
-function setupIframeHover(iframeId){
-    const f=document.getElementById(iframeId);if(!f)return;
-    const attach=()=>{
-        try{
-            const doc=f.contentDocument;if(!doc)return;
-            doc.addEventListener('pointermove',e=>{
-                const r=findRectAt(e.clientX,e.clientY);
-                if(r)showHoverAt(r);else hideHover();
-            },true);
-            doc.addEventListener('pointerleave',hideHover,true);
-            doc.addEventListener('click',e=>{
-                const r=findRectAt(e.clientX,e.clientY);
-                if(r)setSelected(r.id);
-            },true);
-        }catch(err){/* iframe not ready or cross-origin */}
-    };
-    if(f.contentDocument&&f.contentDocument.readyState==='complete')attach();
-    f.addEventListener('load',attach);
-}
+// Preview→outline hover linkage was removed — keep as no-op so existing init() call sites still work.
+function setupIframeHover(){/* removed */}
 
 // === Outline (tree of elements) ===
 function renderOutline(){
