@@ -255,7 +255,7 @@
         .window{height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:var(--workspace)}
 
         /* Titlebar — left title, center toolbar (device/view/zoom), right actions */
-        .titlebar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 14px;background:var(--toolbar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:.5px solid var(--outline);min-height:52px}
+        .titlebar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 14px;background:var(--toolbar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:.5px solid var(--outline);min-height:52px;position:relative;z-index:50}
         .window-title{display:flex;align-items:center;gap:8px;color:var(--text);font-size:var(--fs-footnote);font-weight:600;letter-spacing:.1px;padding-left:4px}
         .window-title-icon{font-size:20px;color:var(--primary)}
         .window-title-text{font-size:var(--fs-footnote);font-weight:600;white-space:nowrap}
@@ -495,21 +495,17 @@
                         </div>
                     </div>
                     <div class="sb-section">
-                        <div class="sb-section-head"><span><span class="platform-pip ios"></span>iOS</span></div>
+                        <div class="sb-section-head"><span><span class="platform-pip material"></span>Material 3</span></div>
                         <div class="palette">
-                            <button class="palette-btn ios-style" onclick="addIosButton()" title="System blue filled button"><span class="material-icons-round">smart_button</span><span>Button</span></button>
-                            <button class="palette-btn ios-style" onclick="addIosCard()" title="insetGrouped card"><span class="material-icons-round">credit_card</span><span>Card</span></button>
-                            <button class="palette-btn ios-style" onclick="addIosListCell()" title="List cell"><span class="material-icons-round">list</span><span>List Cell</span></button>
-                            <button class="palette-btn ios-style" onclick="addIosSection()" title="Section header"><span class="material-icons-round">title</span><span>Section</span></button>
-                        </div>
-                    </div>
-                    <div class="sb-section">
-                        <div class="sb-section-head"><span><span class="platform-pip material"></span>Material</span></div>
-                        <div class="palette">
-                            <button class="palette-btn material-style" onclick="addMaterialButton()" title="M3 filled"><span class="material-icons-round">smart_button</span><span>Filled</span></button>
-                            <button class="palette-btn material-style" onclick="addMaterialOutlinedButton()" title="M3 outlined"><span class="material-icons-round">crop_din</span><span>Outlined</span></button>
-                            <button class="palette-btn material-style" onclick="addMaterialCard()" title="M3 card"><span class="material-icons-round">view_day</span><span>Card</span></button>
-                            <button class="palette-btn material-style" onclick="addMaterialListItem()" title="M3 list item"><span class="material-icons-round">view_list</span><span>List Item</span></button>
+                            <button class="palette-btn material-style" onclick="addM3FilledButton()" title="M3 Filled button"><span class="material-icons-round">smart_button</span><span>Filled</span></button>
+                            <button class="palette-btn material-style" onclick="addM3TonalButton()" title="M3 Tonal button"><span class="material-icons-round">smart_button</span><span>Tonal</span></button>
+                            <button class="palette-btn material-style" onclick="addM3OutlinedButton()" title="M3 Outlined button"><span class="material-icons-round">crop_din</span><span>Outlined</span></button>
+                            <button class="palette-btn material-style" onclick="addM3ElevatedCard()" title="M3 Elevated card"><span class="material-icons-round">view_day</span><span>Elevated</span></button>
+                            <button class="palette-btn material-style" onclick="addM3FilledCard()" title="M3 Filled card"><span class="material-icons-round">credit_card</span><span>Filled Card</span></button>
+                            <button class="palette-btn material-style" onclick="addM3OutlinedCard()" title="M3 Outlined card"><span class="material-icons-round">crop_3_2</span><span>Outlined Card</span></button>
+                            <button class="palette-btn material-style" onclick="addM3ListItem()" title="M3 List item"><span class="material-icons-round">view_list</span><span>List Item</span></button>
+                            <button class="palette-btn material-style" onclick="addM3SectionLabel()" title="M3 Section label"><span class="material-icons-round">label</span><span>Section</span></button>
+                            <button class="palette-btn material-style" onclick="addM3Headline()" title="M3 Headline"><span class="material-icons-round">format_size</span><span>Headline</span></button>
                         </div>
                     </div>
                     <div class="sb-section">
@@ -729,18 +725,32 @@ function setViewMode(mode){
 function applyStoredViewMode(){const m=localStorage.getItem('viewMode');setViewMode(VALID_VIEW_MODES.includes(m)?m:'both')}
 
 // === Dark theme color transform (light → dark JSON) ===
+// Material 3 baseline scheme — light tokens map to dark tokens (from Material Theme Builder, purple seed)
 const lightToDark={
-    '#F2F2F7':'#000000','#FFFFFF':'#1C1C1E','#F5F5F7':'#1C1C1E',
-    '#1D1D1F':'#F5F5F7','#1A1A2E':'#F5F5F7','#1C1B1F':'#E6E1E5','#1A1A1F':'#F5F5F7',
-    '#6E6E73':'#A1A1A6','#6B7280':'#A1A1A6','#666666':'#999999','#49454F':'#CAC4D0',
+    // M3 Primary
+    '#6750A4':'#D0BCFF','#EADDFF':'#4F378B','#21005D':'#EADDFF','#4F378B':'#EADDFF',
+    // M3 Secondary
+    '#625B71':'#CCC2DC','#E8DEF8':'#4A4458','#1D192B':'#E8DEF8','#4A4458':'#E8DEF8',
+    // M3 Tertiary
+    '#7D5260':'#EFB8C8','#FFD8E4':'#633B48','#31111D':'#FFD8E4','#633B48':'#FFD8E4',
+    // M3 Error
+    '#BA1A1A':'#FFB4AB','#FFDAD6':'#93000A','#410002':'#FFDAD6','#93000A':'#FFDAD6',
+    // M3 Surface / Background / On-surface
+    '#FFFBFE':'#1C1B1F','#1C1B1F':'#E6E1E5','#E6E1E5':'#1C1B1F',
+    '#E7E0EC':'#49454F','#49454F':'#CAC4D0','#CAC4D0':'#49454F',
+    // M3 Outline
+    '#79747E':'#938F99','#938F99':'#79747E',
+    // iOS / system palette (kept for legacy)
+    '#F2F2F7':'#000000','#FFFFFF':'#1C1C1E','#F5F5F7':'#1C1C1E','#F5F5F5':'#1C1C1E','#F0F4F8':'#000000','#F0EDF6':'#1C1C1E',
+    '#1D1D1F':'#F5F5F7','#1A1A2E':'#F5F5F7','#1A1A1F':'#F5F5F7',
+    '#6E6E73':'#A1A1A6','#6B7280':'#A1A1A6','#666666':'#999999',
     '#86868B':'#8E8E93','#9CA3AF':'#8E8E93','#999999':'#8E8E93','#888888':'#8E8E93',
     '#007AFF':'#0A84FF','#0062CC':'#409CFF',
     '#34C759':'#30D158','#00897B':'#30D158',
     '#FF3B30':'#FF453A','#C62828':'#FF453A',
-    '#D1D1D6':'#48484A','#E5E5EA':'#3A3A3C','#E2E8F0':'#48484A','#E0D6F2':'#48484A','#E7E0EC':'#49454F','#EEEEEE':'#48484A','#DDDDDD':'#48484A','#D0D0D0':'#48484A','#CCCCCC':'#48484A',
-    '#000000':'#FFFFFF','#333333':'#E6E6E6','#444444':'#CCCCCC','#7E57C2':'#D0BCFF','#6750A4':'#D0BCFF',
-    '#4A148C':'#D0BCFF','#6200EA':'#0A84FF',
-    '#F5F5F5':'#1C1C1E','#F0F4F8':'#000000','#F0EDF6':'#1C1C1E'
+    '#D1D1D6':'#48484A','#E5E5EA':'#3A3A3C','#E2E8F0':'#48484A','#E0D6F2':'#48484A','#EEEEEE':'#48484A','#DDDDDD':'#48484A','#D0D0D0':'#48484A','#CCCCCC':'#48484A',
+    '#000000':'#FFFFFF','#333333':'#E6E6E6','#444444':'#CCCCCC','#7E57C2':'#D0BCFF',
+    '#4A148C':'#D0BCFF','#6200EA':'#0A84FF'
 };
 function hexToRgb(hex){const h=hex.replace('#','');if(h.length===8)return{a:parseInt(h.substr(0,2),16),r:parseInt(h.substr(2,2),16),g:parseInt(h.substr(4,2),16),b:parseInt(h.substr(6,2),16)};return{a:255,r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)}}
 function rgbToHex(c){const h=x=>x.toString(16).padStart(2,'0');return ('#'+h(c.r)+h(c.g)+h(c.b)).toUpperCase()}
@@ -995,63 +1005,72 @@ function addHeadingPreset(){
     selectedId=id;render();
 }
 
-// === iOS / macOS widget presets (system blue, system grays) ===
-function addIosButton(){
+// === Material 3 widget presets (baseline scheme from Material Theme Builder, purple seed) ===
+// Light tokens used here:
+//   primary #6750A4, on-primary #FFFFFF, primary-container #EADDFF, on-primary-container #21005D
+//   secondary-container #E8DEF8, on-secondary-container #1D192B
+//   surface #FFFBFE, on-surface #1C1B1F, surface-variant #E7E0EC, on-surface-variant #49454F
+//   outline #79747E
+function addM3FilledButton(){
     const id=uid();
-    elements.push({type:'button',id,text:'Action',color:'#007AFF',textColor:'#FFFFFF',fontSize:17,cornerRadius:10,paddingH:24,paddingV:12,actionName:'btn_'+id});
+    elements.push({type:'button',id,text:'Filled',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
     selectedId=id;render();
 }
-function addIosCard(){
+function addM3TonalButton(){
     const id=uid();
-    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:14,align:'start',children:[
-        {type:'text',id:uid(),text:'Title',color:'#1D1D1F',fontSize:15},
-        {type:'spacer',id:uid(),height:2},
-        {type:'text',id:uid(),text:'Description',color:'#6E6E73',fontSize:13}
-    ]});
+    elements.push({type:'button',id,text:'Tonal',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
     selectedId=id;render();
 }
-function addIosListCell(){
+function addM3OutlinedButton(){
     const id=uid();
-    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:12,align:'start',actionName:'cell_'+id,children:[
-        {type:'text',id:uid(),text:'Settings',color:'#1D1D1F',fontSize:15},
-        {type:'spacer',id:uid(),height:2},
-        {type:'text',id:uid(),text:'General preferences',color:'#6E6E73',fontSize:13}
-    ]});
+    elements.push({type:'button',id,text:'Outlined',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#79747E',borderWidth:1,actionName:'btn_'+id});
     selectedId=id;render();
 }
-function addIosSection(){
+function addM3ElevatedCard(){
+    // M3 elevated cards have shadow; without a shadow primitive use surface + hairline outline-variant to suggest elevation
     const id=uid();
-    elements.push({type:'text',id,text:'SECTION',color:'#6E6E73',fontSize:11,paddingH:4});
-    selectedId=id;render();
-}
-
-// === Material widget presets (M3 primary, M3 list, M3 outlined) ===
-function addMaterialButton(){
-    const id=uid();
-    elements.push({type:'button',id,text:'Button',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
-    selectedId=id;render();
-}
-function addMaterialOutlinedButton(){
-    const id=uid();
-    elements.push({type:'button',id,text:'Button',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#6750A4',borderWidth:1,actionName:'btn_'+id});
-    selectedId=id;render();
-}
-function addMaterialCard(){
-    const id=uid();
-    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#E7E0EC',borderWidth:1,align:'start',children:[
-        {type:'text',id:uid(),text:'Title',color:'#1C1B1F',fontSize:16},
+    elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#CAC4D0',borderWidth:1,align:'start',children:[
+        {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
         {type:'spacer',id:uid(),height:4},
         {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
     ]});
     selectedId=id;render();
 }
-function addMaterialListItem(){
+function addM3FilledCard(){
     const id=uid();
-    elements.push({type:'card',id,color:'#FFFFFF',cornerRadius:0,paddingH:16,paddingV:14,align:'start',actionName:'item_'+id,children:[
-        {type:'text',id:uid(),text:'Item title',color:'#1C1B1F',fontSize:16},
+    elements.push({type:'card',id,color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
+        {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',id:uid(),height:4},
+        {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
+    ]});
+    selectedId=id;render();
+}
+function addM3OutlinedCard(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#79747E',borderWidth:1,align:'start',children:[
+        {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
+        {type:'spacer',id:uid(),height:4},
+        {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
+    ]});
+    selectedId=id;render();
+}
+function addM3ListItem(){
+    const id=uid();
+    elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:0,paddingH:16,paddingV:14,align:'start',actionName:'item_'+id,children:[
+        {type:'text',id:uid(),text:'List item title',color:'#1C1B1F',fontSize:16},
         {type:'spacer',id:uid(),height:2},
         {type:'text',id:uid(),text:'Supporting text',color:'#49454F',fontSize:14}
     ]});
+    selectedId=id;render();
+}
+function addM3SectionLabel(){
+    const id=uid();
+    elements.push({type:'text',id,text:'Label large',color:'#49454F',fontSize:14,paddingH:4});
+    selectedId=id;render();
+}
+function addM3Headline(){
+    const id=uid();
+    elements.push({type:'text',id,text:'Headline medium',color:'#1C1B1F',fontSize:28,paddingV:4});
     selectedId=id;render();
 }
 function addChildById(parentId,type){
@@ -1073,7 +1092,13 @@ function removeById(id){
 }
 
 // === Canvas (document) ===
-function setBackground(value){screens[activeScreen].bg=value.toUpperCase();updatePreview();renderInspector()}
+function setBackground(value){
+    screens[activeScreen].bg=value.toUpperCase();
+    updatePreview();
+    // Update the hex code label inline so the inspector reflects the new value without rebuilding (rebuild kills the color picker drag)
+    const code=document.querySelector('#inspectorBody .mac-color-well code');
+    if(code&&!selectedId)code.textContent=screens[activeScreen].bg;
+}
 function setScrollable(checked){screens[activeScreen].scrollable=!!checked;updatePreview()}
 
 // === Drag/drop (same-parent reorder) ===
@@ -1133,7 +1158,7 @@ function canvasInspectorHtml(){
     const s=screens[activeScreen];
     const safe=(s.bg||'#FFFFFF').toUpperCase();
     return inspGroup('Document',
-        inspRowStack('Background',`<div class="mac-color-well"><input type="color" value="${safe}" oninput="setBackground(this.value)"><code>${safe}</code></div>`)+
+        inspRowStack('Background',`<div class="mac-color-well"><input type="color" value="${safe}" oninput="setBackground(this.value);this.nextElementSibling.textContent=this.value.toUpperCase()"><code>${safe}</code></div>`)+
         inspRow('Scrollable',`<label class="mac-toggle"><input type="checkbox" ${s.scrollable?'checked':''} onchange="setScrollable(this.checked)"><span class="mac-toggle-slider"></span></label>`)
     )+
     '<div class="inspector-empty" style="padding:12px 0;text-align:left"><p>Select an element in the outline to edit its properties. Drag rows to reorder within the same parent.</p></div>';
@@ -1223,7 +1248,7 @@ function inspRowStack(label,control){return `<div class="insp-row insp-row-stack
 function macInput(id,field,value,placeholder){return `<input class="mac-input" type="text" value="${esc(value)}" placeholder="${esc(placeholder||'')}" oninput="setField('${id}','${field}',this.value)">`}
 function macStepper(id,field,value,min,max){return `<div class="mac-stepper"><input type="number" min="${min}" max="${max}" value="${value}" oninput="setField('${id}','${field}',this.value,true)"><div class="mac-stepper-btns"><button class="mac-stepper-btn" onclick="stepperBy('${id}','${field}',1,${min},${max})">▲</button><button class="mac-stepper-btn" onclick="stepperBy('${id}','${field}',-1,${min},${max})">▼</button></div></div>`}
 function macSegmented(id,field,value,options){return `<div class="mac-segmented">${options.map(([v,label])=>`<button class="mac-segmented-opt${value===v?' active':''}" onclick="setFieldChoice('${id}','${field}','${v}')">${label}</button>`).join('')}</div>`}
-function macColorWell(id,field,value){const safe=(value||'#000000').toUpperCase();return `<div class="mac-color-well"><input type="color" value="${safe}" oninput="setField('${id}','${field}',this.value)"><code>${safe}</code></div>`}
+function macColorWell(id,field,value){const safe=(value||'#000000').toUpperCase();return `<div class="mac-color-well"><input type="color" value="${safe}" oninput="setField('${id}','${field}',this.value);this.nextElementSibling.textContent=this.value.toUpperCase()"><code>${safe}</code></div>`}
 
 
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
