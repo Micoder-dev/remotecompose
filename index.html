@@ -193,11 +193,10 @@
         }
         .phone-screen iframe{width:100%;height:100%;border:none;background:#fff;display:block}
 
-        /* Preview hit-test overlay (DevTools-style inspect: hover preview → outline scrolls + highlights) */
+        /* Preview hit-test overlay — single highlight that follows cursor, driven by iframe pointermove */
         .preview-overlay{position:absolute;inset:0;pointer-events:none;z-index:4}
-        .preview-hit{position:absolute;pointer-events:auto;box-sizing:border-box;cursor:pointer;transition:background 80ms,outline 80ms;outline:1px dashed rgba(0,122,255,.18);outline-offset:-1px}
-        .preview-hit:hover{background:rgba(0,122,255,.12);outline:1.5px solid #007AFF}
-        .preview-hit.selected{outline:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent)}
+        .preview-highlight{position:absolute;pointer-events:none;box-sizing:border-box;outline:2px solid #007AFF;background:rgba(0,122,255,.10);opacity:0;transition:top 80ms cubic-bezier(.2,.6,.2,1),left 80ms cubic-bezier(.2,.6,.2,1),width 80ms cubic-bezier(.2,.6,.2,1),height 80ms cubic-bezier(.2,.6,.2,1),opacity 100ms;border-radius:2px}
+        .preview-highlight.visible{opacity:1}
         /* Outline row highlight when its element is hovered in the preview */
         .outline-row.preview-hover{background:color-mix(in srgb,var(--primary) 20%,transparent)}
         .outline-row.preview-hover.selected{background:var(--primary)}
@@ -642,13 +641,10 @@ const defaultsHome=[
 function init(){
     const t=localStorage.getItem('gh_token');if(t)document.getElementById('ghToken').value=t;
     applyStoredTheme();applyStoredViewMode();applyPaneWidths();applyStoredDevice();watchWorkspaceResize();updateVersionLabel();
-    // Undo / Redo keyboard shortcuts (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z or Ctrl+Y)
+    // Undo / Redo keyboard shortcuts (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z or Ctrl+Y) — always app-level, overrides native input undo (Figma/Sketch behavior)
     document.addEventListener('keydown',e=>{
         const mod=e.metaKey||e.ctrlKey;
         if(!mod)return;
-        const tag=(e.target&&e.target.tagName||'').toLowerCase();
-        // Avoid hijacking text-input undo; only act when focus is outside editable fields
-        if(tag==='input'||tag==='textarea'||e.target.isContentEditable)return;
         if(e.key==='z'&&!e.shiftKey){e.preventDefault();undo()}
         else if((e.key==='z'&&e.shiftKey)||e.key==='y'){e.preventDefault();redo()}
     });
@@ -660,6 +656,9 @@ function init(){
     }
     // Once Roboto loads, recompute hit-box overlay so measurements use the real font, not the fallback
     if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>renderPreviewOverlay())}
+    // Iframe pointermove hover linkage (same-origin preview iframes)
+    setupIframeHover('composePreview');
+    setupIframeHover('darkPreview');
 }
 function applyStoredTheme(){const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
 function cycleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==null?'light':cur==='light'?'dark':null;if(next){document.documentElement.setAttribute('data-theme',next);localStorage.setItem('theme',next)}else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('theme')}updateThemeButton()}
@@ -1448,34 +1447,75 @@ function layoutTree(arr,top,left,parentWidth,alignment){
     }
     return out;
 }
+// Cached layout used by the iframe pointermove handler to find which element the cursor is over.
+let _layoutRects=[];
 function renderPreviewOverlay(){
     const overlays=document.querySelectorAll('.preview-overlay');if(!overlays.length)return;
     const s=screens[activeScreen];if(!s)return;
     const d=devices[currentDevice];if(!d)return;
     const padding=s.padding!=null?s.padding:24;
     const innerW=d.w-padding*2;
-    const rects=layoutTree(elements,padding,padding,innerW);
-    // For non-scrollable, Compose arranges items vertically Center; we approximate by leaving padding offset (top-aligned).
-    // For scrollable: items start at top with padding — matches our calc.
-    let html='';
-    for(const r of rects){
-        const sel=r.id===selectedId?' selected':'';
-        html+=`<div class="preview-hit${sel}" data-id="${r.id}" style="top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px" onmouseenter="onPreviewHover('${r.id}')" onmouseleave="onPreviewLeave('${r.id}')" onclick="event.stopPropagation();setSelected('${r.id}')" title="${r.id}"></div>`;
-    }
-    overlays.forEach(o=>{o.innerHTML=html});
+    _layoutRects=layoutTree(elements,padding,padding,innerW,'center');
+    // Render a single highlight div per overlay (positioned dynamically by iframe pointermove)
+    overlays.forEach(o=>{
+        if(!o.querySelector('.preview-highlight')){
+            const hl=document.createElement('div');
+            hl.className='preview-highlight';
+            o.innerHTML='';
+            o.appendChild(hl);
+        }
+    });
 }
-function onPreviewHover(id){
+// Find the most-specific (smallest) rect containing the point. Smaller (child) elements win over their parents.
+function findRectAt(x,y){
+    let best=null,bestArea=Infinity;
+    for(const r of _layoutRects){
+        if(y>=r.top&&y<r.top+r.height&&x>=r.left&&x<r.left+r.width){
+            const a=r.width*r.height;
+            if(a<bestArea){best=r;bestArea=a}
+        }
+    }
+    return best;
+}
+function showHoverAt(rect){
+    if(!rect)return;
+    document.querySelectorAll('.preview-highlight').forEach(hl=>{
+        hl.style.top=rect.top+'px';
+        hl.style.left=rect.left+'px';
+        hl.style.width=rect.width+'px';
+        hl.style.height=rect.height+'px';
+        hl.classList.add('visible');
+    });
     document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
-    document.querySelectorAll(`.preview-hit[data-id="${id}"]`).forEach(h=>h.classList.add('hover-mirror'));
-    const row=document.querySelector(`.outline-row[data-id="${id}"]`);
+    const row=document.querySelector(`.outline-row[data-id="${rect.id}"]`);
     if(row){
         row.classList.add('preview-hover');
         row.scrollIntoView({block:'nearest',behavior:'smooth'});
     }
 }
-function onPreviewLeave(id){
+function hideHover(){
+    document.querySelectorAll('.preview-highlight').forEach(hl=>hl.classList.remove('visible'));
     document.querySelectorAll('.outline-row.preview-hover').forEach(r=>r.classList.remove('preview-hover'));
-    document.querySelectorAll('.preview-hit.hover-mirror').forEach(h=>h.classList.remove('hover-mirror'));
+}
+// Iframe pointer listeners — same-origin so we can attach into the iframe's document.
+function setupIframeHover(iframeId){
+    const f=document.getElementById(iframeId);if(!f)return;
+    const attach=()=>{
+        try{
+            const doc=f.contentDocument;if(!doc)return;
+            doc.addEventListener('pointermove',e=>{
+                const r=findRectAt(e.clientX,e.clientY);
+                if(r)showHoverAt(r);
+            },true);
+            doc.addEventListener('pointerleave',hideHover,true);
+            doc.addEventListener('click',e=>{
+                const r=findRectAt(e.clientX,e.clientY);
+                if(r)setSelected(r.id);
+            },true);
+        }catch(err){/* iframe not ready or cross-origin */}
+    };
+    if(f.contentDocument&&f.contentDocument.readyState==='complete')attach();
+    f.addEventListener('load',attach);
 }
 
 // === Outline (tree of elements) ===
