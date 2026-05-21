@@ -286,8 +286,7 @@
         /* Sidebar (Finder-style source list, 3-region layout) */
         .sidebar{background:var(--sidebar);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-right:.5px solid var(--outline);display:flex;flex-direction:column;overflow:hidden}
         .sb-region{display:flex;flex-direction:column;min-height:0}
-        .sb-region-top{flex-shrink:0;padding:6px 0 2px}
-        .sb-region-palette{flex-shrink:1;overflow-y:auto;max-height:45%;border-top:.5px solid var(--outline);border-bottom:.5px solid var(--outline);padding:4px 0}
+        .sb-region-palette{flex-shrink:1;overflow-y:auto;max-height:45%;border-bottom:.5px solid var(--outline);padding:8px 0}
         .sb-region-outline{flex:1;min-height:120px;overflow:hidden;display:flex;flex-direction:column;padding:6px 0 4px}
         .sb-section{padding:4px 10px 8px}
         .sb-section-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-size:var(--fs-caption2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ts)}
@@ -492,12 +491,6 @@
         </div>
         <div class="window-body">
             <aside class="sidebar">
-                <div class="sb-region sb-region-top">
-                    <div class="sb-section">
-                        <div class="sb-section-head"><span>Screens</span></div>
-                        <button class="sb-row active" id="tab-home" onclick="switchScreen('home')"><span class="material-icons-round sb-row-icon">home</span><span class="sb-row-label">Home</span></button>
-                    </div>
-                </div>
                 <div class="sb-region sb-region-palette">
                     <div class="sb-section">
                         <div class="sb-section-head"><span>Add Element</span></div>
@@ -650,8 +643,6 @@ function init(){
     });
     updateUndoButtons();
     if(loadState()){
-        // Restore in-progress edits from localStorage; tab highlighting + active screen
-        document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.toggle('active',t.id==='tab-'+activeScreen));
         activateScreen();
     }else{
         fetchScreen('home');
@@ -926,7 +917,6 @@ function restoreSnapshot(snap){
     if(snap.activeScreen&&screens[snap.activeScreen])activeScreen=snap.activeScreen;
     selectedId=snap.selectedId||null;
     elements=screens[activeScreen].elements;
-    document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.toggle('active',t.id==='tab-'+activeScreen));
     render();
     saveState();
 }
@@ -1114,7 +1104,6 @@ async function fetchScreen(key){
     if(key===activeScreen)activateScreen()}
 function loadScreenDefs(key){const m={home:defaultsHome};const defs=m[key]||[];if(screens[key])screens[key].elements=defs.map(e=>assignIds(JSON.parse(JSON.stringify(e))))}
 function activateScreen(){elements=screens[activeScreen].elements;selectedId=null;const info=document.getElementById('statusbarInfo');if(info)info.textContent=screens[activeScreen].label;render()}
-function switchScreen(key){if(key===activeScreen||!screens[key])return;screens[activeScreen].elements=elements;activeScreen=key;document.querySelectorAll('.sb-row[id^="tab-"]').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+key).classList.add('active');activateScreen()}
 function assignIds(e){e={...e,id:e.id||uid()};if(e.children)e.children=e.children.map(c=>assignIds({...c}));return e}
 function maxId(els){let m=0;els.forEach(e=>{m=Math.max(m,parseInt(e.id)||0);if(e.children)m=Math.max(m,maxId(e.children))});return m}
 function resetToDefaults(){clearSavedState();clearHistory();nextId=1;loadScreenDefs('home');selectedId=null;activateScreen();showToast('Reset to defaults','restart_alt')}
