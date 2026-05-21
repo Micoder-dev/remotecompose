@@ -195,7 +195,7 @@
 
         /* Preview hit-test overlay (DevTools-style inspect: hover preview → outline scrolls + highlights) */
         .preview-overlay{position:absolute;inset:0;pointer-events:none;z-index:4}
-        .preview-hit{position:absolute;pointer-events:auto;box-sizing:border-box;cursor:pointer;transition:background 80ms,outline 80ms;outline:0 solid transparent;outline-offset:-1px}
+        .preview-hit{position:absolute;pointer-events:auto;box-sizing:border-box;cursor:pointer;transition:background 80ms,outline 80ms;outline:1px dashed rgba(0,122,255,.18);outline-offset:-1px}
         .preview-hit:hover{background:rgba(0,122,255,.12);outline:1.5px solid #007AFF}
         .preview-hit.selected{outline:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent)}
         /* Outline row highlight when its element is hovered in the preview */
@@ -1328,20 +1328,48 @@ function render(){renderOutline();renderInspector();renderBlueprint();renderPrev
 function countAll(arr){let c=0;for(const e of arr){c++;if(e.children)c+=countAll(e.children)}return c}
 
 // === Preview hit-test overlay (devtools-style hover linkage) ===
-// Mirrors Compose layout in JS so we can position invisible hit-boxes at each element's rect.
-// Uses a hidden DOM measurer in Roboto (Compose Multiplatform Material 3 default) — much more accurate than charsPerLine heuristics.
+// Mirrors Compose layout in JS using a hidden DOM measurer with Roboto and Compose's intrinsic line-height ("normal").
 let _measureEl=null;
-function _measure(text,fontSize,width,weight){
-    if(!_measureEl){
-        _measureEl=document.createElement('div');
-        _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:1.4;white-space:normal;word-break:normal;letter-spacing:.15px';
-        document.body.appendChild(_measureEl);
-    }
+function _ensureMeasure(){
+    if(_measureEl)return;
+    _measureEl=document.createElement('div');
+    _measureEl.style.cssText='position:absolute;visibility:hidden;left:-99999px;top:0;font-family:Roboto,"Roboto Flex",Arial,sans-serif;line-height:normal;white-space:normal;word-break:normal';
+    document.body.appendChild(_measureEl);
+}
+function _measureHeight(text,fontSize,width,weight){
+    _ensureMeasure();
     _measureEl.style.fontSize=fontSize+'px';
     _measureEl.style.width=width+'px';
     _measureEl.style.fontWeight=weight||400;
+    _measureEl.style.whiteSpace='normal';
     _measureEl.textContent=text||' ';
     return _measureEl.getBoundingClientRect().height;
+}
+function _measureWidth(text,fontSize,weight){
+    _ensureMeasure();
+    _measureEl.style.fontSize=fontSize+'px';
+    _measureEl.style.width='auto';
+    _measureEl.style.whiteSpace='nowrap';
+    _measureEl.style.fontWeight=weight||400;
+    _measureEl.textContent=text||' ';
+    const w=_measureEl.getBoundingClientRect().width;
+    _measureEl.style.whiteSpace='normal';
+    return w;
+}
+function intrinsicWidth(el){
+    if(el.type==='button'){
+        const fs=el.fontSize||16;
+        const padH=el.paddingH!=null?el.paddingH:32;
+        return padH*2+_measureWidth(el.text||'Button',fs,600);
+    }
+    if(el.type==='text'){
+        const fs=el.fontSize||16;
+        const padH=el.paddingH||0;
+        return padH*2+_measureWidth(el.text||' ',fs,400);
+    }
+    if(el.type==='icon')return el.fontSize||24;
+    if(el.type==='hspacer')return el.width||16;
+    return 60;
 }
 function measureElement(el,availW){
     const t=el.type;
@@ -1353,14 +1381,13 @@ function measureElement(el,availW){
         const padH=el.paddingH||0;
         const padV=el.paddingV||0;
         const innerW=Math.max(8,availW-padH*2);
-        const textH=_measure(el.text||'',fs,innerW,400);
+        const textH=_measureHeight(el.text||'',fs,innerW,400);
         return textH+padV*2+8;  // +8 matches Compose Text's intrinsic padding(bottom=8)
     }
     if(t==='button'){
         const fs=el.fontSize||16;
         const padV=el.paddingV!=null?el.paddingV:14;
-        // Button text is single line (no wrap), SemiBold
-        const textH=_measure(el.text||'Button',fs,9999,600);
+        const textH=_measureHeight(el.text||'Button',fs,9999,600);
         return padV*2+textH;
     }
     if(t==='card'){
@@ -1392,13 +1419,20 @@ function layoutTree(arr,top,left,width){
             const innerW=Math.max(8,width-padH*2);
             out.push(...layoutTree(el.children,y+padV,left+padH,innerW));
         }else if(el.type==='row'&&el.children&&el.children.length){
-            // SpaceEvenly horizontally — approximate as equal slots
-            const slotW=width/el.children.length;
-            const rowTop=y+4;
+            // Compose Arrangement.SpaceEvenly: equal gaps around AND between children
+            // total = sumIntrinsic + (n+1) * gap; gap = (width - sumIntrinsic) / (n+1)
+            const childWidths=el.children.map(c=>intrinsicWidth(c));
+            const sumW=childWidths.reduce((a,b)=>a+b,0);
+            const gap=Math.max(0,(width-sumW)/(el.children.length+1));
+            const rowTop=y+4;  // padding(vertical=4)
+            const rowMid=rowTop+(h-8)/2;  // vertical CenterVertically within the row's content area
+            let x=left+gap;
             for(let i=0;i<el.children.length;i++){
                 const ch=el.children[i];
-                const ch_h=measureElement(ch,slotW);
-                out.push({id:ch.id,top:rowTop,left:left+i*slotW,width:slotW,height:ch_h});
+                const cw=childWidths[i];
+                const ch_h=measureElement(ch,cw);
+                out.push({id:ch.id,top:rowMid-ch_h/2,left:x,width:cw,height:ch_h});
+                x+=cw+gap;
             }
         }
         y+=h;
