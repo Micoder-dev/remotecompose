@@ -10,10 +10,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,6 +28,39 @@ import com.example.remotecompose.shared.LayoutConfig
 import com.example.remotecompose.shared.parseColorLong
 
 private fun parseColor(hex: String): Color = Color(parseColorLong(hex))
+
+/**
+ * Collects the real, laid-out bounds of every element (keyed by id) in root/canvas
+ * pixel space. The web editor reads these (posted by Main.kt) to draw a pixel-accurate
+ * hover-highlight overlay on top of this Skia canvas — JS can't hit-test the canvas itself.
+ */
+object BoundsReporter {
+    // id -> [x, y, w, h] in root (canvas) pixels
+    val nodes = mutableStateMapOf<String, FloatArray>()
+    var rootW by mutableStateOf(0f)
+    var rootH by mutableStateOf(0f)
+
+    fun put(id: String, x: Float, y: Float, w: Float, h: Float) {
+        if (id.isEmpty()) return
+        val c = nodes[id]
+        if (c == null || c[0] != x || c[1] != y || c[2] != w || c[3] != h) {
+            nodes[id] = floatArrayOf(x, y, w, h)
+        }
+    }
+
+    fun setRoot(w: Float, h: Float) {
+        if (rootW != w) rootW = w
+        if (rootH != h) rootH = h
+    }
+}
+
+/** Appended to each element's outermost modifier so its global bounds are reported. */
+private fun Modifier.reportBounds(id: String): Modifier =
+    if (id.isEmpty()) this
+    else this.onGloballyPositioned { c ->
+        val p = c.positionInRoot()
+        BoundsReporter.put(id, p.x, p.y, c.size.width.toFloat(), c.size.height.toFloat())
+    }
 
 @Composable
 fun PreviewRenderer(config: LayoutConfig) {
@@ -32,7 +71,9 @@ fun PreviewRenderer(config: LayoutConfig) {
     if (config.scrollable) {
         modifier = modifier.verticalScroll(scrollState)
     }
-    modifier = modifier.padding((config.padding ?: 24).dp)
+    modifier = modifier
+        .onGloballyPositioned { BoundsReporter.setRoot(it.size.width.toFloat(), it.size.height.toFloat()) }
+        .padding((config.padding ?: 24).dp)
 
     Column(
         modifier = modifier,
@@ -66,6 +107,7 @@ private fun TextElement(el: ElementConfig) {
         fontSize = (el.fontSize ?: 16).sp,
         color = parseColor(el.color ?: "#000000"),
         modifier = Modifier
+            .reportBounds(el.id)
             .padding(bottom = 8.dp)
             .then(if (padH > 0 || padV > 0) Modifier.padding(horizontal = padH.dp, vertical = padV.dp) else Modifier)
     )
@@ -77,7 +119,7 @@ private fun ButtonElement(el: ElementConfig, fillWidth: Boolean = true) {
     val bgColor = parseColor(el.color ?: "#6200EA")
     val shape = RoundedCornerShape(radius.dp)
 
-    var mod = if (fillWidth) Modifier.fillMaxWidth() else Modifier
+    var mod = if (fillWidth) Modifier.reportBounds(el.id).fillMaxWidth() else Modifier.reportBounds(el.id)
     mod = mod
         .clip(shape)
         .background(bgColor)
@@ -112,12 +154,13 @@ private fun ButtonElement(el: ElementConfig, fillWidth: Boolean = true) {
 
 @Composable
 private fun SpacerElement(el: ElementConfig) {
-    Spacer(modifier = Modifier.height((el.height ?: 16).dp))
+    Spacer(modifier = Modifier.reportBounds(el.id).height((el.height ?: 16).dp))
 }
 
 @Composable
 private fun DividerElement(el: ElementConfig) {
     HorizontalDivider(
+        modifier = Modifier.reportBounds(el.id),
         thickness = (el.height ?: 1).dp,
         color = parseColor(el.color ?: "#CCCCCC")
     )
@@ -135,7 +178,7 @@ private fun CardElement(el: ElementConfig) {
         else -> Alignment.CenterHorizontally
     }
 
-    var mod = Modifier.fillMaxWidth()
+    var mod = Modifier.reportBounds(el.id).fillMaxWidth()
 
     if (radius > 0) {
         mod = mod.clip(shape)
@@ -177,6 +220,7 @@ private fun CardElement(el: ElementConfig) {
 private fun RowElement(el: ElementConfig) {
     Row(
         modifier = Modifier
+            .reportBounds(el.id)
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,

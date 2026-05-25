@@ -193,6 +193,14 @@
         }
         .phone-screen iframe{width:100%;height:100%;border:none;background:#fff;display:block}
 
+        /* Hover-inspect overlay: pixel-accurate box + name on top of the preview canvas */
+        .inspect-overlay{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;border-radius:inherit}
+        .inspect-box{position:absolute;display:none;box-sizing:border-box;border:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent);border-radius:4px;box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 30%,transparent)}
+        .inspect-label{position:absolute;display:none;max-width:90%;background:var(--primary);color:#fff;font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:.2px;line-height:1;padding:3px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+        /* Outline row flash when jumped-to from the preview */
+        @keyframes rcRowFlash{0%{background:var(--pl)}100%{background:transparent}}
+        .outline-row.flash{animation:rcRowFlash .7s ease}
+
         /* Outline row highlight when its element is hovered in the preview */
         .phone-camera{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
         .phone-camera.notch-dot{top:8px;width:8px;height:8px;background:#0a0a0a;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.04)}
@@ -842,7 +850,7 @@ function toDarkConfig(cfg){return{...cfg,backgroundColor:darkColor(cfg.backgroun
 function toDarkEl(el){const o={...el};if(el.color)o.color=darkColor(el.color);if(el.textColor)o.textColor=darkColor(el.textColor);if(el.borderColor)o.borderColor=darkColor(el.borderColor);if(el.children)o.children=el.children.map(toDarkEl);return o}
 
 // === Dark preview iframe load handler ===
-function onDarkLoad(){setTimeout(sendToPreview,500);setTimeout(sendToPreview,1500);setTimeout(sendToPreview,3000);setTimeout(sendToPreview,5000)}
+function onDarkLoad(){setTimeout(sendToPreview,500);setTimeout(sendToPreview,1500);setTimeout(sendToPreview,3000);setTimeout(sendToPreview,5000);attachInspectSoon('darkPreview')}
 function renderBlueprint(){/* removed — kept as no-op so callers don't crash */}
 
 // === Resizable side panels ===
@@ -893,11 +901,12 @@ const UNDO_MAX=80;
 const undoStack=[];
 const redoStack=[];
 function deepClone(o){return JSON.parse(JSON.stringify(o))}
-function pushUndo(opKey){
+function pushUndo(opKey,collapse=true){
     const now=Date.now();
     const top=undoStack[undoStack.length-1];
-    // Throttle: same operation key within 600ms doesn't push a new entry (so typing collapses into one undo step)
-    if(top&&top.opKey===opKey&&(now-top.t)<600){top.t=now;return}
+    // Throttle: same operation key within 600ms collapses into one undo step (so typing/dragging a slider = one undo).
+    // Discrete structural ops (add/remove/reorder) pass collapse=false so each is its own step.
+    if(collapse&&top&&top.opKey===opKey&&(now-top.t)<600){top.t=now;return}
     undoStack.push({opKey,t:now,snap:snapshotState()});
     if(undoStack.length>UNDO_MAX)undoStack.shift();
     redoStack.length=0;
@@ -1146,10 +1155,11 @@ function newElement(type){
     else if(type==='icon'){el.text='star';el.color='#1D1D1F';el.fontSize=24}
     return el;
 }
-function addElement(type){pushUndo('add');const el=newElement(type);elements.push(el);selectedId=el.id;render()}
+function addElement(type){pushUndo('add',false);const el=newElement(type);elements.push(el);selectedId=el.id;render()}
 
 // === Composition presets (build from existing primitives) ===
 function addColumnPreset(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({
         type:'card',id:id,color:'#00000000',cornerRadius:0,paddingH:0,paddingV:8,align:'start',
@@ -1158,6 +1168,7 @@ function addColumnPreset(){
     selectedId=id;render();
 }
 function addListRowPreset(){
+    pushUndo('add',false);
     const id=uid();
     const innerId=uid();
     elements.push({
@@ -1175,6 +1186,7 @@ function addListRowPreset(){
     selectedId=id;render();
 }
 function addHeadingPreset(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'text',id:id,text:'Heading',color:'#1D1D1F',fontSize:28,paddingV:4});
     selectedId=id;render();
@@ -1187,22 +1199,26 @@ function addHeadingPreset(){
 //   surface #FFFBFE, on-surface #1C1B1F, surface-variant #E7E0EC, on-surface-variant #49454F
 //   outline #79747E
 function addM3FilledButton(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'button',id,text:'Filled',color:'#6750A4',textColor:'#FFFFFF',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
     selectedId=id;render();
 }
 function addM3TonalButton(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'button',id,text:'Tonal',color:'#E8DEF8',textColor:'#1D192B',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,actionName:'btn_'+id});
     selectedId=id;render();
 }
 function addM3OutlinedButton(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'button',id,text:'Outlined',color:'#00000000',textColor:'#6750A4',fontSize:14,cornerRadius:20,paddingH:24,paddingV:10,borderColor:'#79747E',borderWidth:1,actionName:'btn_'+id});
     selectedId=id;render();
 }
 function addM3ElevatedCard(){
     // M3 elevated cards have shadow; without a shadow primitive use surface + hairline outline-variant to suggest elevation
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#CAC4D0',borderWidth:1,align:'start',children:[
         {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
@@ -1212,6 +1228,7 @@ function addM3ElevatedCard(){
     selectedId=id;render();
 }
 function addM3FilledCard(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'card',id,color:'#E7E0EC',cornerRadius:12,paddingH:16,paddingV:16,align:'start',children:[
         {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
@@ -1221,6 +1238,7 @@ function addM3FilledCard(){
     selectedId=id;render();
 }
 function addM3OutlinedCard(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:12,paddingH:16,paddingV:16,borderColor:'#79747E',borderWidth:1,align:'start',children:[
         {type:'text',id:uid(),text:'Headline',color:'#1C1B1F',fontSize:16},
@@ -1230,6 +1248,7 @@ function addM3OutlinedCard(){
     selectedId=id;render();
 }
 function addM3ListItem(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'card',id,color:'#FFFBFE',cornerRadius:0,paddingH:16,paddingV:14,align:'start',actionName:'item_'+id,children:[
         {type:'text',id:uid(),text:'List item title',color:'#1C1B1F',fontSize:16},
@@ -1239,18 +1258,20 @@ function addM3ListItem(){
     selectedId=id;render();
 }
 function addM3SectionLabel(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'text',id,text:'Label large',color:'#49454F',fontSize:14,paddingH:4});
     selectedId=id;render();
 }
 function addM3Headline(){
+    pushUndo('add',false);
     const id=uid();
     elements.push({type:'text',id,text:'Headline medium',color:'#1C1B1F',fontSize:28,paddingV:4});
     selectedId=id;render();
 }
 function addChildById(parentId,type){
     const r=findById(parentId);if(!r)return;
-    pushUndo('addChild');
+    pushUndo('addChild',false);
     if(!r.el.children)r.el.children=[];
     const ch=newElement(type);
     if(type==='text')ch.fontSize=14;
@@ -1263,7 +1284,7 @@ function removeById(id){
     const arr=findParentOf(id);if(!arr)return;
     const idx=arr.findIndex(e=>e.id===id);
     if(idx<0)return;
-    pushUndo('remove');
+    pushUndo('remove',false);
     arr.splice(idx,1);
     if(selectedId===id)selectedId=null;
     render();
@@ -1305,7 +1326,7 @@ function onRowDrop(e,id){
     let insertAt=dropBelow?targetIdx+1:targetIdx;
     if(fromIdx<insertAt)insertAt--;
     if(fromIdx===insertAt)return;  // no-op move
-    pushUndo('reorder');
+    pushUndo('reorder',false);
     const item=dragSiblingArr.splice(fromIdx,1)[0];
     dragSiblingArr.splice(insertAt,0,item);
     render();
@@ -1480,6 +1501,106 @@ function onPreviewLoad(){
     setTimeout(sendToPreview,1500);
     setTimeout(sendToPreview,3000);
     setTimeout(sendToPreview,5000);
+    attachInspectSoon('composePreview');
+}
+
+// === Preview hover-inspect: highlight a widget's shape + name, click jumps to its outline row ===
+// The Wasm preview is a single Skia <canvas>, so we can't hit-test it from the DOM. Instead the
+// Compose side reports every element's real bounds (keyed by id); we map the cursor to the deepest
+// matching box and draw an overlay. Bounds arrive via postMessage, keyed per source iframe.
+const previewBoundsBySrc=new Map();   // iframe.contentWindow -> {rootW,rootH,nodes:{id:[x,y,w,h]}}
+const inspectStates=[];               // [{iframe,ov,box,label,lastX,lastY,hovering}]
+
+window.addEventListener('message',e=>{
+    const d=e.data;
+    if(typeof d!=='string'||d.indexOf('__rcBounds')<0)return;
+    let b;try{b=JSON.parse(d)}catch(_){return}
+    if(!b||!b.__rcBounds)return;
+    previewBoundsBySrc.set(e.source,b);
+    const st=inspectStates.find(s=>s.iframe.contentWindow===e.source);
+    if(st&&st.hovering)refreshInspect(st);   // keep the box glued during scroll / live edits
+});
+
+function attachInspectSoon(iframeId){
+    // Retry a few times: the same-origin contentDocument is ready on load, but be defensive.
+    let tries=0;
+    const t=setInterval(()=>{
+        const ifr=document.getElementById(iframeId);
+        if(ifr&&attachInspect(ifr)||++tries>20)clearInterval(t);
+    },150);
+}
+function attachInspect(iframe){
+    let doc;try{doc=iframe.contentDocument}catch(_){return false}
+    if(!doc||!doc.body)return false;
+    if(doc.__rcInspect)return true;
+    doc.__rcInspect=true;
+    const screen=iframe.parentElement;             // .phone-screen (positioned, overflow:hidden)
+    const ov=document.createElement('div');ov.className='inspect-overlay';
+    const box=document.createElement('div');box.className='inspect-box';
+    const label=document.createElement('div');label.className='inspect-label';
+    ov.appendChild(box);ov.appendChild(label);screen.appendChild(ov);
+    const st={iframe,ov,box,label,lastX:0,lastY:0,hovering:false};
+    inspectStates.push(st);
+    doc.addEventListener('pointermove',e=>{st.lastX=e.clientX;st.lastY=e.clientY;st.hovering=true;refreshInspect(st)},true);
+    doc.addEventListener('pointerleave',()=>{st.hovering=false;hideInspect(st)},true);
+    doc.addEventListener('click',e=>{const hit=hitTestInspect(st,e.clientX,e.clientY);if(hit)jumpToOutline(hit.id)},true);
+    return true;
+}
+function hitTestInspect(st,cx,cy){
+    const b=previewBoundsBySrc.get(st.iframe.contentWindow);
+    if(!b||!b.rootW)return null;
+    const scale=st.iframe.clientWidth/b.rootW;     // phone-screen px per compose px (zoom-independent)
+    const px=cx/scale, py=cy/scale;                // cursor in compose coords
+    let best=null,bestArea=Infinity;
+    for(const id in b.nodes){
+        if(!findById(id))continue;                 // only ids still in the current outline tree
+        const a=b.nodes[id], x=a[0],y=a[1],w=a[2],h=a[3];
+        if(px>=x&&px<=x+w&&py>=y&&py<=y+h){
+            const area=w*h;
+            if(area<bestArea){bestArea=area;best={id,x,y,w,h,scale}}   // deepest = smallest containing box
+        }
+    }
+    return best;
+}
+function refreshInspect(st){
+    if(!st.hovering){hideInspect(st);return}
+    const hit=hitTestInspect(st,st.lastX,st.lastY);
+    if(!hit){hideInspect(st);return}
+    const s=hit.scale;
+    const left=hit.x*s, top=hit.y*s, w=hit.w*s, h=hit.h*s;
+    st.box.style.display='block';
+    st.box.style.left=left+'px';st.box.style.top=top+'px';
+    st.box.style.width=w+'px';st.box.style.height=h+'px';
+    const r=findById(hit.id);
+    const name=r?r.el.type:'', sum=r?summaryOf(r.el):'';
+    st.label.style.display='block';
+    st.label.textContent=sum?(name+' · '+sum):name;
+    st.label.style.left=left+'px';
+    // sit the label just above the box; if there's no room, drop it just inside the top edge
+    if(top<16){st.label.style.top=top+'px';st.label.style.transform='translateY(2px)'}
+    else{st.label.style.top=top+'px';st.label.style.transform='translateY(-100%) translateY(-3px)'}
+}
+function hideInspect(st){st.box.style.display='none';st.label.style.display='none'}
+function pathToId(id,els,acc){
+    els=els||elements;acc=acc||[];
+    for(const e of els){
+        if(e.id===id)return acc;
+        if(e.children){const r=pathToId(id,e.children,acc.concat(e.id));if(r)return r}
+    }
+    return null;
+}
+function jumpToOutline(id){
+    const path=pathToId(id);
+    if(path)path.forEach(a=>collapsedIds.delete(a));   // expand collapsed ancestors so the row exists
+    if(selectedId===id)renderOutline();else setSelected(id);   // setSelected no-ops if already selected
+    requestAnimationFrame(()=>{
+        const row=document.querySelector(`.outline-row[data-id="${id}"]`);
+        if(row){
+            row.scrollIntoView({block:'nearest',behavior:'smooth'});
+            row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+            setTimeout(()=>row.classList.remove('flash'),700);
+        }
+    });
 }
 
 

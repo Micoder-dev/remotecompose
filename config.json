@@ -1,74 +1,74 @@
 {
   "backgroundColor": "#FFFBFE",
-  "padding": 16,
   "scrollable": true,
+  "padding": 16,
   "elements": [
     {
       "type": "spacer",
-      "id": "s0",
-      "height": 8
+      "id": "1",
+      "height": 50
     },
     {
       "type": "text",
-      "id": "title",
+      "id": "2",
       "text": "Remote Compose",
       "color": "#1C1B1F",
       "fontSize": 28
     },
     {
       "type": "spacer",
-      "id": "s1",
+      "id": "3",
       "height": 2
     },
     {
       "type": "text",
-      "id": "sub",
+      "id": "4",
       "text": "Server-driven UI, rendered natively",
       "color": "#49454F",
       "fontSize": 14
     },
     {
       "type": "spacer",
-      "id": "s2",
+      "id": "5",
       "height": 28
     },
     {
       "type": "text",
-      "id": "sec1",
+      "id": "6",
+      "paddingH": 4,
       "text": "FEATURES",
       "color": "#49454F",
-      "fontSize": 11,
-      "paddingH": 4
+      "fontSize": 11
     },
     {
       "type": "spacer",
-      "id": "s3",
+      "id": "7",
       "height": 8
     },
     {
       "type": "card",
-      "id": "c1",
-      "color": "#E7E0EC",
-      "cornerRadius": 12,
+      "id": "8",
+      "align": "start",
       "paddingH": 16,
       "paddingV": 16,
-      "align": "start",
+      "color": "#E7E0EC",
+      "cornerRadius": 12,
       "children": [
         {
           "type": "text",
-          "id": "c1t",
+          "id": "9",
           "text": "Dynamic Layouts",
           "color": "#1C1B1F",
           "fontSize": 16
         },
         {
           "type": "spacer",
-          "id": "c1s",
+          "id": "10",
           "height": 4
         },
         {
           "type": "text",
-          "id": "c1b",
+          "id": "11",
           "text": "Add, remove, and reorder elements \u2014 no app update needed.",
           "color": "#49454F",
           "fontSize": 14
@@ -77,34 +77,34 @@
     },
     {
       "type": "spacer",
-      "id": "s4",
+      "id": "12",
       "height": 6
     },
     {
       "type": "card",
-      "id": "c2",
-      "color": "#E7E0EC",
-      "cornerRadius": 12,
+      "id": "13",
+      "align": "start",
       "paddingH": 16,
       "paddingV": 16,
-      "align": "start",
+      "color": "#E7E0EC",
+      "cornerRadius": 12,
       "actionName": "card_tap",
       "children": [
         {
           "type": "text",
-          "id": "c2t",
+          "id": "14",
           "text": "Tap to Test",
           "color": "#1C1B1F",
           "fontSize": 16
         },
         {
           "type": "spacer",
-          "id": "c2s",
+          "id": "15",
           "height": 4
         },
         {
           "type": "text",
-          "id": "c2b",
+          "id": "16",
           "text": "Click events fire through to the host app.",
           "color": "#49454F",
           "fontSize": 14
@@ -113,60 +113,60 @@
     },
     {
       "type": "spacer",
-      "id": "s5",
+      "id": "17",
       "height": 24
     },
     {
       "type": "text",
-      "id": "sec2",
+      "id": "18",
+      "paddingH": 4,
       "text": "ACTIONS",
       "color": "#49454F",
-      "fontSize": 11,
-      "paddingH": 4
+      "fontSize": 11
     },
     {
       "type": "spacer",
-      "id": "s6",
+      "id": "19",
       "height": 8
     },
     {
       "type": "row",
-      "id": "row1",
+      "id": "20",
       "children": [
         {
           "type": "button",
-          "id": "btnA",
+          "id": "21",
+          "paddingH": 24,
+          "paddingV": 10,
           "text": "Filled",
           "color": "#6750A4",
           "textColor": "#FFFFFF",
           "fontSize": 14,
           "cornerRadius": 20,
-          "paddingH": 24,
-          "paddingV": 10,
           "actionName": "action_a"
         },
         {
           "type": "button",
-          "id": "btnB",
+          "id": "22",
+          "paddingH": 24,
+          "paddingV": 10,
           "text": "Tonal",
           "color": "#E8DEF8",
           "textColor": "#1D192B",
           "fontSize": 14,
           "cornerRadius": 20,
-          "paddingH": 24,
-          "paddingV": 10,
           "actionName": "action_b"
         }
       ]
     },
     {
       "type": "spacer",
-      "id": "s7",
+      "id": "23",
       "height": 20
     },
     {
       "type": "text",
-      "id": "foot",
+      "id": "24",
       "text": "Change anything from the browser. No app update needed.",
       "color": "#79747E",
       "fontSize": 12
